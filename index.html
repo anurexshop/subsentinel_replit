@@ -1,0 +1,3499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubSentinel AI — Subscription Defense</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --navy: #0a1429;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+            font-weight: 600;
+        }
+
+        .fintech-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .fintech-card:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        .nav-active {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border-radius: 8px;
+        }
+
+        .section-header {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -.025em;
+        }
+
+        .stat-value {
+            font-size: 1.85rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .subscription-card {
+            transition: all 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+
+        .subscription-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .status-pill {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 1px 10px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .glass {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(16px);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .subsentinel-gradient {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-item {
+            transition: all 0.1s ease;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255,255,255,0.06);
+        }
+
+        .data-table {
+            border-collapse: separate;
+            border-spacing: 0 4px;
+        }
+
+        .modal {
+            animation: modalPop 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .urgency-high { color: #f87171; }
+        .urgency-medium { color: #fbbf24; }
+        .urgency-low { color: #4ade80; }
+
+        .fintech-shadow {
+            box-shadow: 0 10px 10px -3px rgb(15 23 42 / 0.2),
+                        0 4px 6px -4px rgb(15 23 42 / 0.2);
+        }
+
+        .ai-badge {
+            background: linear-gradient(to right, #1e40af, #3b82f6);
+            color: white;
+            font-size: 0.65rem;
+            padding: 1px 7px;
+            border-radius: 9999px;
+            font-weight: 700;
+        }
+
+        .dashboard-grid {
+            background-image: 
+                linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+    </style>
+</head>
+<body class="bg-[#0a1429] text-slate-200">
+    <!-- Top Navigation -->
+    <nav class="bg-[#0f1c3a] border-b border-white/10 sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto">
+            <div class="px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-x-4">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-900/50">
+                            <i class="fa-solid fa-shield-halved text-white text-3xl"></i>
+                        </div>
+                        <div>
+                            <div class="font-display text-3xl font-semibold tracking-tighter">SubSentinel</div>
+                            <div class="text-[10px] text-blue-400 -mt-1 font-medium tracking-[2px]">AI</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ml-2 px-3 py-1 bg-emerald-900/30 text-emerald-400 text-xs font-semibold rounded-full flex items-center gap-x-1.5 border border-emerald-800">
+                        <div class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></div>
+                        <span>DEMO MODE</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-x-4">
+                    <!-- User Dropdown (Phase 4) -->
+                    <div class="relative group">
+                        <div onclick="showUserDropdown()" class="flex items-center gap-x-3 bg-white/5 rounded-3xl pl-2 pr-5 py-1 border border-white/10 cursor-pointer hover:bg-white/10 transition-colors">
+                            <div class="w-8 h-8 bg-gradient-to-br from-violet-500 to-fuchsia-500 rounded-2xl flex items-center justify-center text-sm font-bold" id="user-avatar">JD</div>
+                            <div>
+                                <div class="text-sm font-semibold" id="user-name">Jamie Rivera</div>
+                                <div class="text-[10px] text-slate-400 -mt-0.5" id="user-email">jamie@demo.com</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-xs text-slate-400 ml-1"></i>
+                        </div>
+                        
+                        <!-- Dropdown -->
+                        <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-[#0f1c3a] border border-white/10 rounded-2xl shadow-2xl py-2 z-[60]">
+                            <div class="px-4 py-2 border-b border-white/10">
+                                <div class="text-xs text-slate-400">Signed in as</div>
+                                <div class="font-semibold" id="dropdown-user-name">Jamie Rivera</div>
+                            </div>
+                            <button onclick="showAccountSettings(); hideUserDropdown()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-white/5 flex items-center gap-x-3">
+                                <i class="fa-solid fa-user w-4"></i> <span>Account Settings</span>
+                            </button>
+                            <button onclick="showBillingModal(); hideUserDropdown()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-white/5 flex items-center gap-x-3">
+                                <i class="fa-solid fa-credit-card w-4"></i> <span>Billing &amp; Plan</span>
+                            </button>
+                            <div class="border-t border-white/10 my-1"></div>
+                            <button onclick="signOut(); hideUserDropdown()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-white/5 flex items-center gap-x-3 text-red-400">
+                                <i class="fa-solid fa-sign-out-alt w-4"></i> <span>Sign out</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button onclick="showNotifications()" 
+                            class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/5 rounded-2xl transition-colors relative">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        <div class="absolute top-2 right-2 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center text-[9px] font-bold ring-2 ring-[#0f1c3a]">3</div>
+                    </button>
+                    
+                    <button onclick="showSettings()" 
+                            class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/5 rounded-2xl transition-colors">
+                        <i class="fa-solid fa-cog text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="main-app" class="max-w-screen-2xl mx-auto flex">
+        <!-- Sidebar -->
+        <div class="w-72 bg-[#0f1c3a] border-r border-white/10 h-[calc(100vh-4rem)] p-5 flex flex-col">
+            <div class="px-3 mb-2">
+                <div class="text-xs font-semibold text-slate-500 tracking-widest px-3 mb-3">MAIN</div>
+            </div>
+            
+            <div class="space-y-1 px-1">
+                <button onclick="switchView('dashboard')" id="nav-dashboard"
+                        class="nav-item nav-active w-full flex items-center gap-x-3 px-4 py-3 text-sm font-semibold">
+                    <i class="fa-solid fa-chart-line w-5 text-center"></i>
+                    <span>Dashboard</span>
+                </button>
+                
+                <button onclick="switchView('subscriptions')" id="nav-subscriptions"
+                        class="nav-item w-full flex items-center gap-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-list-check w-5 text-center"></i>
+                    <span>Subscriptions</span>
+                    <span id="sub-count-badge" class="ml-auto bg-white/10 text-xs px-2 py-0.5 rounded-full font-mono">18</span>
+                </button>
+                
+                <button onclick="switchView('trials')" id="nav-trials"
+                        class="nav-item w-full flex items-center gap-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-clock w-5 text-center"></i>
+                    <span>Free Trials</span>
+                    <span id="trial-count-badge" class="ml-auto bg-amber-500/20 text-amber-400 text-xs px-2 py-0.5 rounded-full font-mono">4</span>
+                </button>
+                
+                <button onclick="switchView('review')" id="nav-review"
+                        class="nav-item w-full flex items-center gap-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-robot w-5 text-center"></i>
+                    <span>AI Review Queue</span>
+                    <span id="review-count-badge" class="ml-auto bg-blue-500/20 text-blue-400 text-xs px-2 py-0.5 rounded-full font-mono">3</span>
+                </button>
+                
+                <button onclick="switchView('alerts')" id="nav-alerts"
+                        class="nav-item w-full flex items-center gap-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-bell w-5 text-center"></i>
+                    <span>Alerts &amp; Reminders</span>
+                </button>
+                
+                <button onclick="switchView('integrations')" id="nav-integrations"
+                        class="nav-item w-full flex items-center gap-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-plug w-5 text-center"></i>
+                    <span>Integrations</span>
+                    <span id="integrations-count-badge" class="ml-auto bg-emerald-500/20 text-emerald-400 text-xs px-2 py-0.5 rounded-full font-mono">3/3</span>
+                </button>
+
+                <button onclick="switchView('assistant')" id="nav-assistant"
+                        class="nav-item w-full flex items-center gap-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-comment-dots w-5 text-center"></i>
+                    <span>AI Assistant</span>
+                    <span class="ml-auto ai-badge">LIVE</span>
+                </button>
+            </div>
+            
+            <div class="mt-auto px-3">
+                <div class="text-xs font-semibold text-slate-500 tracking-widest px-3 mb-3">ACCOUNT</div>
+                
+                <button onclick="showSettings()" 
+                        class="nav-item w-full flex items-center gap-x-3 px-4 py-3 text-sm font-semibold text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-shield-halved w-5 text-center"></i>
+                    <span>Privacy &amp; Settings</span>
+                </button>
+                
+                <div class="mt-6 px-4 py-4 bg-white/5 rounded-3xl border border-white/10">
+                    <div class="flex items-center gap-x-2 text-xs">
+                        <div class="flex-1">
+                            <div class="text-emerald-400 font-semibold">Connected</div>
+                            <div class="text-[10px] text-slate-400">3 sources • Read-only</div>
+                        </div>
+                        <i class="fa-solid fa-check-circle text-emerald-400"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 p-8 min-h-[calc(100vh-4rem)]" id="main-content">
+            <!-- Content injected by JS -->
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[100] space-y-2"></div>
+
+    <!-- Modals -->
+    
+    <!-- Subscription Detail Modal -->
+    <div id="detail-modal" onclick="if (event.target.id === 'detail-modal') hideDetailModal()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[90] flex items-center justify-center p-6">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-[#0f1c3a] w-full max-w-2xl rounded-3xl border border-white/10 overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-8 py-5 border-b border-white/10 flex items-center justify-between bg-white/5">
+                <div class="flex items-center gap-x-4" id="detail-header">
+                    <!-- Populated by JS -->
+                </div>
+                <button onclick="hideDetailModal()" class="text-slate-400 hover:text-white w-10 h-10 flex items-center justify-center">
+                    <i class="fa-solid fa-times text-2xl"></i>
+                </button>
+            </div>
+            
+            <div class="p-8" id="detail-body">
+                <!-- Populated by JS -->
+            </div>
+            
+            <div class="px-8 py-5 border-t border-white/10 bg-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-x-2 text-xs text-slate-400">
+                    <i class="fa-solid fa-info-circle"></i>
+                    <span>Last synced: <span id="detail-last-synced"></span></span>
+                </div>
+                <div class="flex gap-x-3">
+                    <button onclick="editSubscriptionFromDetail()" 
+                            class="px-5 py-2.5 text-sm font-semibold bg-white/10 hover:bg-white/15 rounded-2xl flex items-center gap-x-2 transition-colors">
+                        <i class="fa-solid fa-edit"></i>
+                        <span>Edit</span>
+                    </button>
+                    <button onclick="openCancellationAssistant()" 
+                            class="px-5 py-2.5 text-sm font-semibold bg-red-600 hover:bg-red-700 text-white rounded-2xl flex items-center gap-x-2 transition-colors">
+                        <i class="fa-solid fa-ban"></i>
+                        <span>Cancel Subscription</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Subscription Modal -->
+    <div id="add-modal" onclick="if (event.target.id === 'add-modal') hideAddModal()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[90] flex items-center justify-center p-6">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-[#0f1c3a] w-full max-w-lg rounded-3xl border border-white/10 overflow-hidden">
+            <div class="px-8 py-5 border-b border-white/10 flex items-center justify-between">
+                <div class="font-semibold text-xl">Add New Subscription</div>
+                <button onclick="hideAddModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-times text-2xl"></i></button>
+            </div>
+            
+            <div class="p-8 space-y-6">
+                <div class="grid grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">SERVICE NAME</label>
+                        <input id="add-name" type="text" class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500" placeholder="Netflix" value="Figma">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">CATEGORY</label>
+                        <select id="add-category" class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500">
+                            <option value="Design">Design</option>
+                            <option value="Streaming">Streaming</option>
+                            <option value="Music">Music</option>
+                            <option value="Productivity">Productivity</option>
+                            <option value="AI Tools">AI Tools</option>
+                            <option value="Cloud Storage">Cloud Storage</option>
+                            <option value="Gaming">Gaming</option>
+                            <option value="Finance">Finance</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">AMOUNT</label>
+                        <div class="relative">
+                            <div class="absolute left-4 top-3.5 text-slate-400">$</div>
+                            <input id="add-amount" type="number" step="0.01" class="w-full bg-white/5 border border-white/10 rounded-2xl pl-8 pr-4 py-3 text-sm focus:outline-none focus:border-blue-500" value="15.00">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">BILLING CYCLE</label>
+                        <select id="add-cycle" class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500">
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                            <option value="quarterly">Quarterly</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">NEXT BILLING</label>
+                        <input id="add-next-date" type="date" class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500" value="2026-05-15">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">PAYMENT SOURCE</label>
+                        <select id="add-payment" class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500">
+                            <option value="PayPal">PayPal •••• 4821</option>
+                            <option value="Visa •••• 4242">Visa •••• 4242</option>
+                            <option value="Apple Pay">Apple Pay</option>
+                            <option value="Google Pay">Google Pay</option>
+                            <option value="Mastercard •••• 8819">Mastercard •••• 8819</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">CONNECTED ACCOUNT</label>
+                        <select id="add-account" class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500">
+                            <option value="personal@email.com">personal@email.com</option>
+                            <option value="work@demo.com">work@demo.com</option>
+                            <option value="family@demo.com">family@demo.com</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">NOTES (OPTIONAL)</label>
+                    <textarea id="add-notes" rows="2" class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500" placeholder="Family plan, shared with partner"></textarea>
+                </div>
+            </div>
+            
+            <div class="px-8 py-5 border-t border-white/10 bg-white/5 flex justify-end gap-x-3">
+                <button onclick="hideAddModal()" class="px-6 py-2.5 text-sm font-semibold text-slate-300 hover:text-white">Cancel</button>
+                <button onclick="addNewSubscription()" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-sm font-semibold rounded-2xl flex items-center gap-x-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Add Subscription</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancellation Assistant Modal -->
+    <div id="cancel-modal" onclick="if (event.target.id === 'cancel-modal') hideCancelModal()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[90] flex items-center justify-center p-6">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-[#0f1c3a] w-full max-w-lg rounded-3xl border border-white/10 overflow-hidden">
+            <div class="px-8 py-5 border-b border-white/10 flex items-center gap-x-3">
+                <i class="fa-solid fa-ban text-red-400 text-2xl"></i>
+                <div>
+                    <div class="font-semibold text-xl">Cancellation Assistant</div>
+                    <div class="text-xs text-slate-400" id="cancel-service-name"></div>
+                </div>
+            </div>
+            
+            <div class="p-8 space-y-6">
+                <!-- Direct Link -->
+                <div>
+                    <div class="text-xs font-medium text-slate-400 mb-2">DIRECT CANCELLATION LINK</div>
+                    <a id="cancel-link" href="#" target="_blank" 
+                       class="flex items-center justify-between bg-white/5 hover:bg-white/10 border border-white/10 px-5 py-3 rounded-2xl transition-colors group">
+                        <div class="flex items-center gap-x-3">
+                            <i class="fa-solid fa-external-link-alt text-blue-400"></i>
+                            <span class="font-medium text-sm group-hover:text-blue-400 transition-colors">Open cancellation page</span>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:text-blue-400"></i>
+                    </a>
+                </div>
+                
+                <!-- Step-by-step -->
+                <div>
+                    <div class="text-xs font-medium text-slate-400 mb-2">STEP-BY-STEP INSTRUCTIONS</div>
+                    <div id="cancel-steps" class="text-sm bg-white/5 rounded-2xl p-5 space-y-3 border border-white/10 text-slate-300"></div>
+                </div>
+                
+                <!-- AI Email -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="text-xs font-medium text-slate-400">AI-GENERATED CANCELLATION EMAIL</div>
+                        <button onclick="generateAICancellationEmail()" 
+                                class="text-xs flex items-center gap-x-1.5 px-3 py-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 text-white rounded-xl text-[10px] font-bold">
+                            <i class="fa-solid fa-magic"></i>
+                            <span>GENERATE</span>
+                        </button>
+                    </div>
+                    
+                    <textarea id="cancel-email-text" rows="5" 
+                              class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm font-mono resize-y focus:outline-none focus:border-blue-500"
+                              placeholder="Click Generate to create a personalized cancellation email..."></textarea>
+                    
+                    <div class="flex justify-end mt-2">
+                        <button onclick="copyCancellationEmail()" 
+                                class="text-xs flex items-center gap-x-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/15 rounded-xl text-[10px]">
+                            <i class="fa-solid fa-copy"></i>
+                            <span>COPY TO CLIPBOARD</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="px-8 py-5 border-t border-white/10 bg-white/5 flex items-center justify-between">
+                <button onclick="markAsCanceled()" 
+                        class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-2xl flex items-center gap-x-2">
+                    <i class="fa-solid fa-check-double"></i>
+                    <span>MARK AS CANCELED</span>
+                </button>
+                
+                <button onclick="hideCancelModal()" class="px-5 py-2.5 text-sm font-semibold text-slate-300 hover:text-white">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onboarding / Connect Modal -->
+    <div id="onboarding-modal" onclick="if (event.target.id === 'onboarding-modal') hideOnboarding()" class="hidden fixed inset-0 bg-black/80 backdrop-blur z-[95] flex items-center justify-center p-6">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-[#0f1c3a] w-full max-w-md rounded-3xl border border-white/10 overflow-hidden">
+            <div class="px-8 pt-8 pb-6 text-center">
+                <div class="mx-auto w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-3xl flex items-center justify-center mb-5">
+                    <i class="fa-solid fa-shield-halved text-white text-4xl"></i>
+                </div>
+                <div class="font-display text-3xl font-semibold tracking-tighter">Welcome to SubSentinel</div>
+                <p class="mt-3 text-slate-400 text-sm max-w-[260px] mx-auto">Your personal AI watchdog for subscriptions and free trials. Let's protect your money.</p>
+            </div>
+            
+            <div class="px-8 pb-8">
+                <div class="text-xs font-semibold text-slate-400 tracking-widest mb-3 px-1">CONNECT YOUR ACCOUNTS (READ-ONLY)</div>
+                
+                <div class="space-y-3">
+                    <button onclick="connectAccount('Gmail')" class="w-full flex items-center gap-x-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl px-5 py-3.5 transition-all active:scale-[0.985]">
+                        <i class="fa-brands fa-google text-red-400 text-2xl w-8"></i>
+                        <div class="flex-1 text-left">
+                            <div class="font-semibold">Gmail</div>
+                            <div class="text-xs text-emerald-400">Connected • 2,481 emails scanned</div>
+                        </div>
+                        <i class="fa-solid fa-check text-emerald-400"></i>
+                    </button>
+                    
+                    <button onclick="connectAccount('Outlook')" class="w-full flex items-center gap-x-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl px-5 py-3.5 transition-all active:scale-[0.985]">
+                        <i class="fa-brands fa-microsoft text-blue-400 text-2xl w-8"></i>
+                        <div class="flex-1 text-left">
+                            <div class="font-semibold">Outlook / Microsoft</div>
+                            <div class="text-xs text-emerald-400">Connected • 1,204 emails scanned</div>
+                        </div>
+                        <i class="fa-solid fa-check text-emerald-400"></i>
+                    </button>
+                    
+                    <button onclick="connectAccount('PayPal')" class="w-full flex items-center gap-x-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl px-5 py-3.5 transition-all active:scale-[0.985]">
+                        <i class="fa-brands fa-paypal text-blue-400 text-2xl w-8"></i>
+                        <div class="flex-1 text-left">
+                            <div class="font-semibold">PayPal</div>
+                            <div class="text-xs text-emerald-400">Connected • 87 transactions</div>
+                        </div>
+                        <i class="fa-solid fa-check text-emerald-400"></i>
+                    </button>
+                </div>
+                
+                <div class="mt-6 text-center">
+                    <button onclick="startDemoMode()" 
+                            class="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-105 text-white font-semibold rounded-2xl text-sm flex items-center justify-center gap-x-2 shadow-lg shadow-blue-900/50">
+                        <span>ENTER DEMO MODE WITH MOCK DATA</span>
+                    </button>
+                    <div class="text-[10px] text-center mt-3 text-slate-500">No real accounts connected • All data is simulated for demo purposes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script configuration
+        function initTailwind() {
+            document.documentElement.style.setProperty('--accent-blue', '#3b82f6');
+            
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            'display': ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        }
+
+        // Global State
+        let currentView = 'dashboard';
+        let subscriptions = [];
+        let trials = [];
+        let detectedItems = [];
+        let reminders = [];
+        let activityLog = [];
+        let currentSubscriptionId = null;
+        let charts = { category: null, spend: null };
+        
+        // Phase 3: Connected Accounts State
+        let connectedAccounts = {
+            gmail: true,
+            outlook: true,
+            paypal: true
+        };
+        
+        // Phase 4: User & Auth State
+        let currentUser = {
+            name: "Jamie Rivera",
+            email: "jamie@demo.com",
+            avatar: "JD",
+            plan: "Pro",
+            joined: "2025-09-12"
+        };
+        let isLoggedIn = false;
+
+        // Phase 2: Persistence helpers (localStorage)
+        function saveState() {
+            const state = {
+                subscriptions,
+                trials,
+                detectedItems,
+                reminders,
+                activityLog,
+                connectedAccounts,
+                currentUser,  // Phase 4
+                isLoggedIn
+            };
+            localStorage.setItem('subsentinel_state', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('subsentinel_state');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    subscriptions = parsed.subscriptions || [];
+                    trials = parsed.trials || [];
+                    detectedItems = parsed.detectedItems || [];
+                    reminders = parsed.reminders || [];
+                    activityLog = parsed.activityLog || [];
+                    connectedAccounts = parsed.connectedAccounts || { gmail: true, outlook: true, paypal: true };
+                    currentUser = parsed.currentUser || { name: "Jamie Rivera", email: "jamie@demo.com", avatar: "JD", plan: "Pro", joined: "2025-09-12" };
+                    isLoggedIn = !!parsed.currentUser;
+                    return true;
+                } catch (e) {
+                    console.warn('Failed to parse saved state');
+                }
+            }
+            return false;
+        }
+
+        function resetToDemoData() {
+            if (!confirm('Reset all data to demo defaults? This cannot be undone.')) return;
+            localStorage.removeItem('subsentinel_state');
+            initializeMockData();
+            const main = document.getElementById('main-content');
+            if (currentView === 'dashboard') renderDashboard(main);
+            else if (currentView === 'subscriptions') renderSubscriptions(main);
+            else if (currentView === 'trials') renderTrials(main);
+            else if (currentView === 'review') renderReviewQueue(main);
+            else if (currentView === 'alerts') renderAlerts(main);
+            showToast('Demo data reset successfully', 'success');
+        }
+
+        // Mock Data Initialization
+        function initializeMockData() {
+            const today = new Date('2026-04-28');
+            
+            if (loadState()) {
+                updateBadges();
+                return; // Loaded from persistent storage (Phase 2)
+            }
+            
+            subscriptions = [
+                {
+                    id: "sub_001",
+                    name: "Netflix",
+                    category: "Streaming",
+                    amount: 15.99,
+                    currency: "USD",
+                    billingCycle: "monthly",
+                    nextBillingDate: "2026-05-15",
+                    paymentSource: "PayPal",
+                    connectedAccount: "personal@email.com",
+                    status: "active",
+                    isTrial: false,
+                    trialEndDate: null,
+                    cancellationUrl: "https://www.netflix.com/cancel",
+                    confidenceScore: 0.98,
+                    notes: "Family plan • 4K streaming",
+                    tags: ["entertainment", "shared"],
+                    lastDetectedSource: "email_receipt",
+                    createdAt: "2025-11-12",
+                    updatedAt: "2026-04-20"
+                },
+                {
+                    id: "sub_002",
+                    name: "Spotify Premium",
+                    category: "Music",
+                    amount: 10.99,
+                    currency: "USD",
+                    billingCycle: "monthly",
+                    nextBillingDate: "2026-05-03",
+                    paymentSource: "Visa •••• 4242",
+                    connectedAccount: "personal@email.com",
+                    status: "active",
+                    isTrial: false,
+                    trialEndDate: null,
+                    cancellationUrl: "https://www.spotify.com/account/subscription/",
+                    confidenceScore: 0.97,
+                    notes: "Student discount applied",
+                    tags: ["music"],
+                    lastDetectedSource: "paypal",
+                    createdAt: "2025-09-01",
+                    updatedAt: "2026-04-10"
+                },
+                {
+                    id: "sub_003",
+                    name: "YouTube Premium",
+                    category: "Streaming",
+                    amount: 13.99,
+                    currency: "USD",
+                    billingCycle: "monthly",
+                    nextBillingDate: "2026-05-22",
+                    paymentSource: "Apple Pay",
+                    connectedAccount: "personal@email.com",
+                    status: "active",
+                    isTrial: false,
+                    trialEndDate: null,
+                    cancellationUrl: "https://www.youtube.com/paid_memberships",
+                    confidenceScore: 0.95,
+                    notes: "",
+                    tags: ["video", "entertainment"],
+                    lastDetectedSource: "email_receipt",
+                    createdAt: "2025-12-05",
+                    updatedAt: "2026-03-15"
+                },
+                {
+                    id: "sub_004",
+                    name: "ChatGPT Plus",
+                    category: "AI Tools",
+                    amount: 20.00,
+                    currency: "USD",
+                    billingCycle: "monthly",
+                    nextBillingDate: "2026-05-01",
+                    paymentSource: "Visa •••• 4242",
+                    connectedAccount: "work@demo.com",
+                    status: "active",
+                    isTrial: false,
+                    trialEndDate: null,
+                    cancellationUrl: "https://chat.openai.com/account/billing",
+                    confidenceScore: 0.99,
+                    notes: "Work + personal use",
+                    tags: ["productivity", "ai"],
+                    lastDetectedSource: "email_receipt",
+                    createdAt: "2025-10-18",
+                    updatedAt: "2026-04-01"
+                },
+                {
+                    id: "sub_005",
+                    name: "Adobe Creative Cloud",
+                    category: "Design",
+                    amount: 59.99,
+                    currency: "USD",
+                    billingCycle: "monthly",
+                    nextBillingDate: "2026-05-18",
+                    paymentSource: "PayPal",
+                    connectedAccount: "work@demo.com",
+                    status: "active",
+                    isTrial: false,
+                    trialEndDate: null,
+                    cancellationUrl: "https://account.adobe.com/plans",
+                    confidenceScore: 0.92,
+                    notes: "All apps plan",
+                    tags: ["design", "professional"],
+                    lastDetectedSource: "email_receipt",
+                    createdAt: "2025-08-22",
+                    updatedAt: "2026-04-22"
+                },
+                {
+                    id: "sub_006",
+                    name: "Notion AI",
+                    category: "Productivity",
+                    amount: 10.00,
+                    currency: "USD",
+                    billingCycle: "monthly",
+                    nextBillingDate: "2026-05-08",
+                    paymentSource: "Visa •••• 4242",
+                    connectedAccount: "personal@email.com",
+                    status: "active",
+                    isTrial: false,
+                    trialEndDate: null,
+                    cancellationUrl: "https://www.notion.so/settings/billing",
+                    confidenceScore: 0.88,
+                    notes: "Team workspace",
+                    tags: ["productivity"],
+                    lastDetectedSource: "email_receipt",
+                    createdAt: "2026-01-10",
+                    updatedAt: "2026-04-15"
+                },
+                {
+                    id: "sub_007",
+                    name: "Google One",
+                    category: "Cloud Storage",
+                    amount: 9.99,
+                    currency: "USD",
+                    billingCycle: "monthly",
+                    nextBillingDate: "2026-05-12",
+                    paymentSource: "Google Pay",
+                    connectedAccount: "personal@email.com",
+                    status: "active",
+                    isTrial: false,
+                    trialEndDate: null,
+                    cancellationUrl: "https://one.google.com/settings",
+                    confidenceScore: 0.96,
+                    notes: "2TB storage plan",
+                    tags: ["storage", "google"],
+                    lastDetectedSource: "email_receipt",
+                    createdAt: "2025-07-30",
+                    updatedAt: "2026-03-28"
+                },
+                {
+                    id: "sub_008",
+                    name: "Xbox Game Pass Ultimate",
+                    category: "Gaming",
+                    amount: 14.99,
+                    currency: "USD",
+                    billingCycle: "monthly",
+                    nextBillingDate: "2026-05-05",
+                    paymentSource: "Visa •••• 4242",
+                    connectedAccount: "personal@email.com",
+                    status: "active",
+                    isTrial: false,
+                    trialEndDate: null,
+                    cancellationUrl: "https://account.microsoft.com/services",
+                    confidenceScore: 0.91,
+                    notes: "Includes EA Play",
+                    tags: ["gaming", "entertainment"],
+                    lastDetectedSource: "paypal",
+                    createdAt: "2025-11-20",
+                    updatedAt: "2026-04-05"
+                }
+            ];
+
+            trials = [
+                {
+                    id: "trial_001",
+                    name: "Canva Pro",
+                    category: "Design",
+                    trialStartDate: "2026-04-10",
+                    trialEndDate: "2026-05-10",
+                    daysRemaining: 12,
+                    convertsToAmount: 14.99,
+                    billingCycle: "monthly",
+                    paymentSource: "Apple Pay",
+                    connectedAccount: "personal@email.com",
+                    status: "trial_active",
+                    riskLevel: "medium",
+                    reminders: ["7_days_before", "1_day_before"],
+                    cancellationUrl: "https://www.canva.com/account/billing"
+                },
+                {
+                    id: "trial_002",
+                    name: "Duolingo Super",
+                    category: "Education",
+                    trialStartDate: "2026-04-20",
+                    trialEndDate: "2026-05-04",
+                    daysRemaining: 6,
+                    convertsToAmount: 6.99,
+                    billingCycle: "monthly",
+                    paymentSource: "Visa •••• 4242",
+                    connectedAccount: "personal@email.com",
+                    status: "trial_active",
+                    riskLevel: "high",
+                    reminders: ["3_days_before", "1_day_before"],
+                    cancellationUrl: "https://www.duolingo.com/account"
+                },
+                {
+                    id: "trial_003",
+                    name: "Figma Professional",
+                    category: "Design",
+                    trialStartDate: "2026-04-01",
+                    trialEndDate: "2026-05-01",
+                    daysRemaining: 3,
+                    convertsToAmount: 15.00,
+                    billingCycle: "monthly",
+                    paymentSource: "PayPal",
+                    connectedAccount: "work@demo.com",
+                    status: "trial_active",
+                    riskLevel: "high",
+                    reminders: ["7_days_before", "1_day_before"],
+                    cancellationUrl: "https://www.figma.com/account/billing"
+                },
+                {
+                    id: "trial_004",
+                    name: "Midjourney",
+                    category: "AI Tools",
+                    trialStartDate: "2026-04-15",
+                    trialEndDate: "2026-05-15",
+                    daysRemaining: 17,
+                    convertsToAmount: 10.00,
+                    billingCycle: "monthly",
+                    paymentSource: "Visa •••• 4242",
+                    connectedAccount: "personal@email.com",
+                    status: "trial_active",
+                    riskLevel: "low",
+                    reminders: ["7_days_before"],
+                    cancellationUrl: "https://www.midjourney.com/account"
+                }
+            ];
+
+            detectedItems = [
+                {
+                    id: "detect_001",
+                    detectedName: "Hulu",
+                    detectedAmount: 7.99,
+                    detectedBillingCycle: "monthly",
+                    detectedDate: "2026-04-25",
+                    sourceType: "email",
+                    sourceAccount: "personal@email.com",
+                    sourceSnippet: "Your Hulu subscription will renew on May 2nd for $7.99...",
+                    confidenceScore: 0.89,
+                    status: "needs_review",
+                    suggestedAction: "approve_as_subscription"
+                },
+                {
+                    id: "detect_002",
+                    detectedName: "Dropbox Plus",
+                    detectedAmount: 11.99,
+                    detectedBillingCycle: "monthly",
+                    detectedDate: "2026-04-26",
+                    sourceType: "paypal",
+                    sourceAccount: "work@demo.com",
+                    sourceSnippet: "Receipt: Dropbox Plus recurring payment of $11.99",
+                    confidenceScore: 0.94,
+                    status: "needs_review",
+                    suggestedAction: "approve_as_subscription"
+                },
+                {
+                    id: "detect_003",
+                    detectedName: "Grammarly Premium",
+                    detectedAmount: 12.00,
+                    detectedBillingCycle: "yearly",
+                    detectedDate: "2026-04-24",
+                    sourceType: "email",
+                    sourceAccount: "personal@email.com",
+                    sourceSnippet: "Grammarly Premium auto-renewal notice...",
+                    confidenceScore: 0.82,
+                    status: "needs_review",
+                    suggestedAction: "approve_as_subscription"
+                }
+            ];
+
+            reminders = [
+                {
+                    id: "rem_001",
+                    subscriptionId: "sub_001",
+                    type: "renewal",
+                    remindAt: "2026-05-08",
+                    channel: "email",
+                    status: "scheduled"
+                },
+                {
+                    id: "rem_002",
+                    subscriptionId: "trial_002",
+                    type: "trial_end",
+                    remindAt: "2026-05-01",
+                    channel: "email",
+                    status: "scheduled"
+                },
+                {
+                    id: "rem_003",
+                    subscriptionId: "sub_004",
+                    type: "renewal",
+                    remindAt: "2026-04-29",
+                    channel: "push",
+                    status: "scheduled"
+                }
+            ];
+
+            activityLog = [
+                { id: 1, type: "detect", message: "Detected new subscription: Hulu", time: "2 min ago" },
+                { id: 2, type: "approve", message: "Approved Adobe Creative Cloud", time: "yesterday" },
+                { id: 3, type: "reminder", message: "Reminder sent for ChatGPT Plus renewal", time: "Mar 28" }
+            ];
+
+            // Update badges
+            updateBadges();
+        }
+
+        function updateBadges() {
+            document.getElementById('sub-count-badge').innerText = subscriptions.length;
+            document.getElementById('trial-count-badge').innerText = trials.length;
+            document.getElementById('review-count-badge').innerText = detectedItems.length;
+            
+            // Phase 3: Integrations badge
+            const connectedCount = Object.values(connectedAccounts).filter(Boolean).length;
+            const integrationsBadge = document.getElementById('integrations-count-badge');
+            if (integrationsBadge) {
+                integrationsBadge.innerText = `${connectedCount}/3`;
+            }
+        }
+
+        // View Switching
+        function switchView(view) {
+            // Update nav active states
+            document.querySelectorAll('[id^="nav-"]').forEach(el => el.classList.remove('nav-active'));
+            const navEl = document.getElementById(`nav-${view}`);
+            if (navEl) navEl.classList.add('nav-active');
+
+            currentView = view;
+            const main = document.getElementById('main-content');
+            main.innerHTML = '';
+
+            if (view === 'dashboard') {
+                renderDashboard(main);
+            } else if (view === 'subscriptions') {
+                renderSubscriptions(main);
+            } else if (view === 'trials') {
+                renderTrials(main);
+            } else if (view === 'review') {
+                renderReviewQueue(main);
+            } else if (view === 'alerts') {
+                renderAlerts(main);
+            } else if (view === 'integrations') {
+                renderIntegrations(main);
+            } else if (view === 'assistant') {
+                renderAIAssistant(main);
+            }
+        }
+
+        // Dashboard Render
+        function renderDashboard(container) {
+            const today = new Date('2026-04-28');
+            
+            // Calculate stats
+            const monthlySpend = subscriptions
+                .filter(s => s.status === 'active')
+                .reduce((sum, s) => {
+                    if (s.billingCycle === 'monthly') return sum + s.amount;
+                    if (s.billingCycle === 'yearly') return sum + (s.amount / 12);
+                    return sum + s.amount;
+                }, 0);
+            
+            const annualProjected = monthlySpend * 12;
+            const activeSubs = subscriptions.filter(s => s.status === 'active').length;
+            const trialsEndingSoon = trials.filter(t => t.daysRemaining <= 14).length;
+            const potentialSavings = 47.92; // Mock
+            
+            const upcomingRenewals = subscriptions
+                .filter(s => s.status === 'active')
+                .map(s => {
+                    const next = new Date(s.nextBillingDate);
+                    const diff = Math.ceil((next - today) / (1000 * 60 * 60 * 24));
+                    return { ...s, daysUntil: diff };
+                })
+                .filter(s => s.daysUntil <= 21 && s.daysUntil >= 0)
+                .sort((a, b) => a.daysUntil - b.daysUntil)
+                .slice(0, 5);
+
+            const html = `
+                <div class="max-w-[1200px]">
+                    <!-- Header -->
+                    <div class="flex items-end justify-between mb-8">
+                        <div>
+                            <div class="flex items-center gap-x-3">
+                                <h1 class="section-header">Good morning, Jamie.</h1>
+                                <div class="px-3 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-bold tracking-wider rounded-full">PROTECTED</div>
+                            </div>
+                            <p class="text-slate-400 mt-1">Here's your subscription overview as of April 28, 2026</p>
+                        </div>
+                        
+                        <div class="flex items-center gap-x-3">
+                            <button onclick="simulateEmailScan()" 
+                                    class="flex items-center gap-x-2 px-5 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold rounded-2xl transition-all active:scale-[0.985]">
+                                <i class="fa-solid fa-sync fa-fw"></i>
+                                <span>Scan for new activity</span>
+                            </button>
+                            
+                            <button onclick="showAddModal()" 
+                                    class="flex items-center gap-x-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-sm font-semibold rounded-2xl transition-all active:scale-[0.985]">
+                                <i class="fa-solid fa-plus fa-fw"></i>
+                                <span>Add manually</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+                        <div class="fintech-card rounded-3xl p-5 border border-white/10">
+                            <div class="metric-label">Monthly Spend</div>
+                            <div class="stat-value mt-1 text-white">$${monthlySpend.toFixed(2)}</div>
+                            <div class="flex items-center gap-x-1 text-xs mt-3 text-emerald-400">
+                                <i class="fa-solid fa-arrow-trend-down"></i>
+                                <span>-$12.50 from last month</span>
+                            </div>
+                        </div>
+                        
+                        <div class="fintech-card rounded-3xl p-5 border border-white/10">
+                            <div class="metric-label">Projected Annual</div>
+                            <div class="stat-value mt-1 text-white">$${annualProjected.toFixed(0)}</div>
+                            <div class="text-xs mt-3 text-slate-400">Based on current active subs</div>
+                        </div>
+                        
+                        <div class="fintech-card rounded-3xl p-5 border border-white/10">
+                            <div class="metric-label">Active Subscriptions</div>
+                            <div class="stat-value mt-1 text-white">${activeSubs}</div>
+                            <div class="text-xs mt-3 flex items-center gap-x-1 text-blue-400">
+                                <span>2 added this month</span>
+                            </div>
+                        </div>
+                        
+                        <div class="fintech-card rounded-3xl p-5 border border-white/10">
+                            <div class="metric-label">Trials Ending Soon</div>
+                            <div class="stat-value mt-1 text-amber-400">${trialsEndingSoon}</div>
+                            <div class="text-xs mt-3 flex items-center gap-x-1 text-amber-400">
+                                <span>High risk: 2 trials</span>
+                            </div>
+                        </div>
+                        
+                        <div class="fintech-card rounded-3xl p-5 border border-white/10">
+                            <div class="metric-label">Potential Savings</div>
+                            <div class="stat-value mt-1 text-emerald-400">$${potentialSavings}</div>
+                            <div class="text-xs mt-3 text-emerald-400">3 unused services identified</div>
+                        </div>
+                        
+                        <div class="fintech-card rounded-3xl p-5 border border-white/10 flex flex-col">
+                            <div class="metric-label">AI Review Queue</div>
+                            <div class="flex-1 flex items-end">
+                                <div>
+                                    <div class="stat-value text-blue-400">${detectedItems.length}</div>
+                                    <div class="text-xs text-blue-400">items need your review</div>
+                                </div>
+                            </div>
+                            <button onclick="switchView('review')" class="mt-3 text-xs w-fit px-3 py-1 bg-blue-600/20 text-blue-400 rounded-xl font-medium">Review now →</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Upcoming Renewals -->
+                        <div class="lg:col-span-5 fintech-card rounded-3xl p-6 border border-white/10">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="font-semibold flex items-center gap-x-2">
+                                    <i class="fa-solid fa-calendar-check text-blue-400"></i>
+                                    <span>Upcoming Renewals (21 days)</span>
+                                </div>
+                                <span class="text-xs text-slate-400">${upcomingRenewals.length} items</span>
+                            </div>
+                            
+                            <div class="space-y-3">
+                                ${upcomingRenewals.length > 0 ? upcomingRenewals.map(sub => `
+                                    <div onclick="showSubscriptionDetail('${sub.id}')" class="flex items-center justify-between bg-white/5 hover:bg-white/10 px-4 py-3 rounded-2xl cursor-pointer transition-colors group">
+                                        <div class="flex items-center gap-x-3">
+                                            <div class="w-9 h-9 bg-white/10 rounded-2xl flex items-center justify-center text-lg flex-shrink-0">${getServiceIcon(sub.name)}</div>
+                                            <div>
+                                                <div class="font-semibold text-sm">${sub.name}</div>
+                                                <div class="text-xs text-slate-400">${sub.paymentSource}</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="font-mono text-sm font-semibold">$${sub.amount}</div>
+                                            <div class="text-xs ${sub.daysUntil <= 7 ? 'text-red-400' : 'text-amber-400'}">${sub.daysUntil} days</div>
+                                        </div>
+                                    </div>
+                                `).join('') : '<div class="text-center py-6 text-slate-400 text-sm">No renewals in the next 3 weeks</div>'}
+                            </div>
+                        </div>
+
+                        <!-- Trials Ending Soon -->
+                        <div class="lg:col-span-4 fintech-card rounded-3xl p-6 border border-white/10">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="font-semibold flex items-center gap-x-2">
+                                    <i class="fa-solid fa-clock text-amber-400"></i>
+                                    <span>Trials Ending Soon</span>
+                                </div>
+                                <span onclick="switchView('trials')" class="cursor-pointer text-xs text-amber-400 hover:underline">View all →</span>
+                            </div>
+                            
+                            <div class="space-y-3">
+                                ${trials.filter(t => t.daysRemaining <= 14).slice(0, 3).map(trial => {
+                                    const urgency = trial.daysRemaining <= 3 ? 'high' : trial.daysRemaining <= 7 ? 'medium' : 'low';
+                                    return `
+                                        <div onclick="showTrialDetail('${trial.id}')" class="flex items-center gap-x-3 bg-white/5 hover:bg-white/10 px-4 py-3 rounded-2xl cursor-pointer">
+                                            <div class="w-9 h-9 bg-white/10 rounded-2xl flex items-center justify-center text-lg flex-shrink-0">${getServiceIcon(trial.name)}</div>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="font-semibold text-sm truncate">${trial.name}</div>
+                                                <div class="text-xs text-slate-400">${trial.paymentSource}</div>
+                                            </div>
+                                            <div class="text-right flex-shrink-0">
+                                                <div class="text-sm font-semibold ${urgency === 'high' ? 'text-red-400' : urgency === 'medium' ? 'text-amber-400' : 'text-emerald-400'}">${trial.daysRemaining}d left</div>
+                                                <div class="text-[10px] text-slate-500">$${trial.convertsToAmount}/mo</div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Quick AI Summary -->
+                        <div class="lg:col-span-3 fintech-card rounded-3xl p-6 border border-white/10 flex flex-col">
+                            <div class="font-semibold mb-3 flex items-center gap-x-2">
+                                <i class="fa-solid fa-robot text-indigo-400"></i>
+                                <span>AI Insights</span>
+                            </div>
+                            
+                            <div class="flex-1 space-y-4 text-sm">
+                                <div class="flex gap-x-3">
+                                    <div class="mt-1"><i class="fa-solid fa-lightbulb text-amber-400"></i></div>
+                                    <div class="text-xs leading-snug">You have 3 overlapping streaming services. Consider canceling one to save $29.98/mo.</div>
+                                </div>
+                                <div class="flex gap-x-3">
+                                    <div class="mt-1"><i class="fa-solid fa-chart-line text-emerald-400"></i></div>
+                                    <div class="text-xs leading-snug">Your subscription spend is 12% lower than last quarter. Great job!</div>
+                                </div>
+                            </div>
+                            
+                            <button onclick="switchView('review')" class="mt-auto text-xs bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 py-2 rounded-2xl font-medium flex items-center justify-center gap-x-1">
+                                <span>Review AI detections</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </button>
+                        </div>
+
+                        <!-- Category Breakdown + Activity -->
+                        <div class="lg:col-span-7 fintech-card rounded-3xl p-6 border border-white/10">
+                            <div class="font-semibold mb-4">Spending by Category</div>
+                            <div class="h-64">
+                                <canvas id="category-chart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="lg:col-span-5 fintech-card rounded-3xl p-6 border border-white/10 flex flex-col">
+                            <div class="font-semibold mb-4 flex items-center justify-between">
+                                <span>Recent Activity</span>
+                                <span class="text-xs text-slate-400 cursor-pointer hover:text-white" onclick="showActivityLog()">View all</span>
+                            </div>
+                            
+                            <div class="space-y-4 flex-1 text-sm">
+                                ${activityLog.slice(0, 3).map(item => `
+                                    <div class="flex gap-x-3">
+                                        <div class="mt-1 w-6 flex-shrink-0">
+                                            ${item.type === 'detect' ? '<i class="fa-solid fa-robot text-blue-400"></i>' : 
+                                              item.type === 'approve' ? '<i class="fa-solid fa-check text-emerald-400"></i>' : 
+                                              '<i class="fa-solid fa-bell text-amber-400"></i>'}
+                                        </div>
+                                        <div class="flex-1">
+                                            <div>${item.message}</div>
+                                            <div class="text-xs text-slate-500">${item.time}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+            
+            // Initialize category chart
+            setTimeout(() => {
+                initCategoryChart();
+            }, 100);
+        }
+
+        function initCategoryChart() {
+            const ctx = document.getElementById('category-chart');
+            if (!ctx) return;
+            
+            if (charts.category) charts.category.destroy();
+            
+            const categorySpend = {};
+            subscriptions.filter(s => s.status === 'active').forEach(s => {
+                let amt = s.amount;
+                if (s.billingCycle === 'yearly') amt = amt / 12;
+                categorySpend[s.category] = (categorySpend[s.category] || 0) + amt;
+            });
+            
+            const labels = Object.keys(categorySpend);
+            const data = Object.values(categorySpend);
+            const colors = ['#3b82f6', '#6366f1', '#a855f7', '#ec4899', '#f43f5e', '#f59e0b', '#10b981'];
+            
+            charts.category = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors.slice(0, labels.length),
+                        borderColor: '#0f1c3a',
+                        borderWidth: 4,
+                        hoverOffset: 12
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '72%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: '#64748b',
+                                padding: 16,
+                                usePointStyle: true,
+                                font: { size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` $${ctx.raw.toFixed(2)}/mo`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Subscriptions Page
+        function renderSubscriptions(container) {
+            let filteredSubs = [...subscriptions];
+            let searchTerm = '';
+            let categoryFilter = 'all';
+            let statusFilter = 'all';
+            let sortMode = 'next-billing';
+            let viewMode = 'grid'; // grid or table
+
+            const renderList = () => {
+                // Apply filters
+                let result = filteredSubs;
+                
+                if (searchTerm) {
+                    const term = searchTerm.toLowerCase();
+                    result = result.filter(s => 
+                        s.name.toLowerCase().includes(term) || 
+                        s.category.toLowerCase().includes(term) ||
+                        s.paymentSource.toLowerCase().includes(term)
+                    );
+                }
+                
+                if (categoryFilter !== 'all') {
+                    result = result.filter(s => s.category === categoryFilter);
+                }
+                
+                if (statusFilter !== 'all') {
+                    result = result.filter(s => s.status === statusFilter);
+                }
+                
+                // Sort
+                if (sortMode === 'next-billing') {
+                    result.sort((a, b) => new Date(a.nextBillingDate) - new Date(b.nextBillingDate));
+                } else if (sortMode === 'amount-high') {
+                    result.sort((a, b) => b.amount - a.amount);
+                } else if (sortMode === 'amount-low') {
+                    result.sort((a, b) => a.amount - b.amount);
+                } else if (sortMode === 'name') {
+                    result.sort((a, b) => a.name.localeCompare(b.name));
+                }
+                
+                let html = '';
+                
+                if (viewMode === 'grid') {
+                    html = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">`;
+                    
+                    result.forEach(sub => {
+                        const nextDate = new Date(sub.nextBillingDate);
+                        const daysLeft = Math.ceil((nextDate - new Date('2026-04-28')) / (1000*60*60*24));
+                        const statusColor = sub.status === 'active' ? 'emerald' : sub.status === 'canceled' ? 'slate' : 'amber';
+                        
+                        html += `
+                            <div onclick="showSubscriptionDetail('${sub.id}')" class="subscription-card fintech-card border border-white/10 rounded-3xl p-5 cursor-pointer group">
+                                <div class="flex justify-between items-start">
+                                    <div class="flex items-center gap-x-3">
+                                        <div class="w-11 h-11 bg-white/10 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0 group-hover:scale-110 transition-transform">${getServiceIcon(sub.name)}</div>
+                                        <div>
+                                            <div class="font-semibold">${sub.name}</div>
+                                            <div class="text-xs text-slate-400">${sub.category}</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-right">
+                                        <div class="font-mono font-semibold">$${sub.amount}</div>
+                                        <div class="text-[10px] text-slate-500">${sub.billingCycle}</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-5 flex items-center justify-between text-xs">
+                                    <div>
+                                        <div class="text-slate-400">Next billing</div>
+                                        <div class="font-medium">${nextDate.toLocaleDateString('en-US', {month:'short', day:'numeric'})} 
+                                            <span class="font-mono text-[10px] ${daysLeft <= 7 ? 'text-red-400' : ''}">(${daysLeft}d)</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center gap-x-1.5">
+                                        <div class="status-pill bg-${statusColor}-500/15 text-${statusColor}-400">
+                                            <i class="fa-solid fa-circle text-[8px]"></i> 
+                                            <span class="capitalize">${sub.status}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+                                    <div class="flex items-center gap-x-1 text-slate-400">
+                                        <i class="fa-brands fa-${sub.paymentSource.includes('PayPal') ? 'paypal' : sub.paymentSource.includes('Apple') ? 'apple' : 'cc-visa'}"></i>
+                                        <span class="truncate max-w-[110px]">${sub.paymentSource}</span>
+                                    </div>
+                                    
+                                    <div class="ai-badge px-2 py-px text-[9px]">AI ${Math.round(sub.confidenceScore * 100)}%</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += `</div>`;
+                } else {
+                    // Table view
+                    html = `
+                        <table class="w-full data-table">
+                            <thead>
+                                <tr class="text-xs text-slate-400 border-b border-white/10">
+                                    <th class="text-left py-3 px-4 font-normal">SERVICE</th>
+                                    <th class="text-left py-3 px-4 font-normal">CATEGORY</th>
+                                    <th class="text-right py-3 px-4 font-normal">AMOUNT</th>
+                                    <th class="text-left py-3 px-4 font-normal">NEXT BILLING</th>
+                                    <th class="text-left py-3 px-4 font-normal">PAYMENT</th>
+                                    <th class="text-center py-3 px-4 font-normal">STATUS</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+                    
+                    result.forEach(sub => {
+                        const nextDate = new Date(sub.nextBillingDate);
+                        const daysLeft = Math.ceil((nextDate - new Date('2026-04-28')) / (1000*60*60*24));
+                        
+                        html += `
+                            <tr onclick="showSubscriptionDetail('${sub.id}')" class="hover:bg-white/5 cursor-pointer border-b border-white/5">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-x-3">
+                                        <div class="w-8 h-8 bg-white/10 rounded-xl flex items-center justify-center">${getServiceIcon(sub.name)}</div>
+                                        <span class="font-semibold">${sub.name}</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-sm text-slate-400">${sub.category}</td>
+                                <td class="py-4 px-4 text-right font-mono font-semibold">$${sub.amount}</td>
+                                <td class="py-4 px-4">
+                                    <div class="text-sm">${nextDate.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'})}</div>
+                                    <div class="text-xs text-slate-500">${daysLeft} days</div>
+                                </td>
+                                <td class="py-4 px-4 text-sm">${sub.paymentSource}</td>
+                                <td class="py-4 px-4">
+                                    <div class="flex justify-center">
+                                        <span class="status-pill bg-emerald-500/15 text-emerald-400 text-xs px-3 py-px">
+                                            ${sub.status}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-right">
+                                    <button onclick="event.stopImmediatePropagation(); showSubscriptionDetail('${sub.id}')" class="text-blue-400 hover:text-blue-300 text-xs px-3">DETAILS</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    
+                    html += `</tbody></table>`;
+                }
+                
+                // Update the list container
+                const listContainer = document.getElementById('subs-list-container');
+                if (listContainer) listContainer.innerHTML = html || '<div class="text-center py-12 text-slate-400">No subscriptions match your filters.</div>';
+            };
+            
+            const html = `
+                <div class="max-w-[1200px]">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h1 class="section-header">Subscriptions</h1>
+                            <p class="text-slate-400 text-sm">Manage all your recurring services in one place</p>
+                        </div>
+                        
+                        <div class="flex items-center gap-x-3">
+                            <div class="relative w-72">
+                                <i class="fa-solid fa-search absolute left-4 top-3.5 text-slate-400"></i>
+                                <input id="subs-search" type="text" placeholder="Search subscriptions..." 
+                                       class="w-full bg-white/5 border border-white/10 pl-11 py-3 rounded-2xl text-sm focus:outline-none focus:border-blue-500"
+                                       oninput="filterSubscriptions()">
+                            </div>
+                            
+                            <select id="subs-category-filter" onchange="filterSubscriptions()" class="bg-white/5 border border-white/10 px-4 py-3 rounded-2xl text-sm focus:outline-none focus:border-blue-500">
+                                <option value="all">All Categories</option>
+                                <option value="Streaming">Streaming</option>
+                                <option value="Music">Music</option>
+                                <option value="AI Tools">AI Tools</option>
+                                <option value="Design">Design</option>
+                                <option value="Productivity">Productivity</option>
+                                <option value="Cloud Storage">Cloud Storage</option>
+                                <option value="Gaming">Gaming</option>
+                            </select>
+                            
+                            <select id="subs-status-filter" onchange="filterSubscriptions()" class="bg-white/5 border border-white/10 px-4 py-3 rounded-2xl text-sm focus:outline-none focus:border-blue-500">
+                                <option value="all">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="canceled">Canceled</option>
+                            </select>
+                            
+                            <select id="subs-sort" onchange="filterSubscriptions()" class="bg-white/5 border border-white/10 px-4 py-3 rounded-2xl text-sm focus:outline-none focus:border-blue-500">
+                                <option value="next-billing">Sort: Next Billing</option>
+                                <option value="amount-high">Amount: High → Low</option>
+                                <option value="amount-low">Amount: Low → High</option>
+                                <option value="name">Name A-Z</option>
+                            </select>
+                            
+                            <div class="flex bg-white/5 rounded-2xl p-1 border border-white/10">
+                                <button onclick="setSubsViewMode('grid')" id="view-grid-btn"
+                                        class="px-3 py-1.5 text-xs font-medium rounded-xl bg-white/10">Grid</button>
+                                <button onclick="setSubsViewMode('table')" id="view-table-btn"
+                                        class="px-3 py-1.5 text-xs font-medium rounded-xl">Table</button>
+                            </div>
+                            
+                            <button onclick="showAddModal()" class="ml-2 px-5 py-3 bg-blue-600 hover:bg-blue-700 text-sm font-semibold rounded-2xl flex items-center gap-x-2">
+                                <i class="fa-solid fa-plus"></i>
+                                <span class="hidden lg:inline">Add</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="subs-list-container" class="min-h-[420px]">
+                        <!-- Populated by renderList() -->
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+            
+            // Attach filter listeners
+            setTimeout(() => {
+                const searchInput = document.getElementById('subs-search');
+                const catFilter = document.getElementById('subs-category-filter');
+                const statusFilterEl = document.getElementById('subs-status-filter');
+                const sortSelect = document.getElementById('subs-sort');
+                
+                window.filterSubscriptions = () => {
+                    searchTerm = searchInput.value;
+                    categoryFilter = catFilter.value;
+                    statusFilter = statusFilterEl.value;
+                    sortMode = sortSelect.value;
+                    renderList();
+                };
+                
+                // Initial render
+                renderList();
+                
+                // Set initial view mode buttons
+                document.getElementById('view-grid-btn').onclick = () => setSubsViewMode('grid', renderList);
+                document.getElementById('view-table-btn').onclick = () => setSubsViewMode('table', renderList);
+            }, 50);
+        }
+        
+        window.setSubsViewMode = function(mode, renderFn) {
+            // This is a bit hacky but works for prototype
+            const gridBtn = document.getElementById('view-grid-btn');
+            const tableBtn = document.getElementById('view-table-btn');
+            
+            if (mode === 'grid') {
+                gridBtn.classList.add('bg-white/10');
+                tableBtn.classList.remove('bg-white/10');
+            } else {
+                tableBtn.classList.add('bg-white/10');
+                gridBtn.classList.remove('bg-white/10');
+            }
+            
+            // Re-render with new mode - we need to trigger re-render
+            // For simplicity in this prototype, we'll just alert and re-render full page
+            const main = document.getElementById('main-content');
+            renderSubscriptions(main);
+        };
+        
+        window.filterSubscriptions = () => {}; // Placeholder, overwritten in render
+
+        // Free Trials Page
+        function renderTrials(container) {
+            const html = `
+                <div class="max-w-[1100px]">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h1 class="section-header">Free Trial Tracker</h1>
+                            <p class="text-slate-400">Never get charged for a trial you forgot about</p>
+                        </div>
+                        
+                        <button onclick="simulateEmailScan()" class="flex items-center gap-x-2 px-5 py-2.5 bg-amber-600/20 text-amber-400 hover:bg-amber-600/30 border border-amber-600/30 rounded-2xl text-sm font-semibold">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Detect new trials</span>
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        ${trials.map(trial => {
+                            const endDate = new Date(trial.trialEndDate);
+                            const urgencyClass = trial.daysRemaining <= 3 ? 'border-red-500/50 bg-red-950/30' : 
+                                                 trial.daysRemaining <= 7 ? 'border-amber-500/50 bg-amber-950/30' : 
+                                                 'border-white/10';
+                            
+                            return `
+                                <div onclick="showTrialDetail('${trial.id}')" class="fintech-card border ${urgencyClass} rounded-3xl p-6 cursor-pointer hover:border-white/30 transition-all">
+                                    <div class="flex justify-between">
+                                        <div class="flex items-start gap-x-4">
+                                            <div class="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0">${getServiceIcon(trial.name)}</div>
+                                            <div>
+                                                <div class="font-semibold text-xl">${trial.name}</div>
+                                                <div class="text-sm text-slate-400">${trial.category} • ${trial.paymentSource}</div>
+                                                
+                                                <div class="mt-5">
+                                                    <div class="flex items-baseline gap-x-1">
+                                                        <span class="text-4xl font-semibold tabular-nums">${trial.daysRemaining}</span>
+                                                        <span class="text-sm text-slate-400">days left</span>
+                                                    </div>
+                                                    <div class="text-xs text-slate-500">Ends ${endDate.toLocaleDateString('en-US', {month:'long', day:'numeric'})}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="text-right">
+                                            <div class="status-pill ${trial.riskLevel === 'high' ? 'bg-red-500/20 text-red-400' : trial.riskLevel === 'medium' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}">
+                                                ${trial.riskLevel.toUpperCase()} RISK
+                                            </div>
+                                            
+                                            <div class="mt-6 text-xs">
+                                                <div class="text-slate-400">Converts to</div>
+                                                <div class="font-semibold">$${trial.convertsToAmount}/mo</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-xs">
+                                        <div class="flex items-center gap-x-2">
+                                            ${trial.reminders.map(r => `<span class="px-2 py-px bg-white/10 rounded">${r.replace('_', ' ')}</span>`).join('')}
+                                        </div>
+                                        
+                                        <div class="flex gap-x-2">
+                                            <button onclick="event.stopImmediatePropagation(); setTrialReminder('${trial.id}')" class="px-3 py-1 bg-white/10 hover:bg-white/20 rounded-xl text-xs">Set reminder</button>
+                                            <button onclick="event.stopImmediatePropagation(); cancelTrial('${trial.id}')" class="px-3 py-1 bg-red-600/80 hover:bg-red-600 text-white rounded-xl text-xs">Cancel now</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    
+                    <div class="mt-8 text-xs text-center text-slate-500">
+                        All trial data is simulated. In production, this would sync with your connected email and payment accounts.
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // Review Queue
+        function renderReviewQueue(container) {
+            const html = `
+                <div class="max-w-[1000px]">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <div class="flex items-center gap-x-3">
+                                <h1 class="section-header">AI Review Queue</h1>
+                                <div class="ai-badge">GEMINI POWERED</div>
+                            </div>
+                            <p class="text-slate-400">Review AI-detected subscriptions before they are added to your list</p>
+                        </div>
+                        
+                        <button onclick="simulateEmailScan()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-sm font-semibold rounded-2xl flex items-center gap-x-2">
+                            <i class="fa-solid fa-robot"></i>
+                            <span>Run new scan</span>
+                        </button>
+                    </div>
+                    
+                    ${detectedItems.length === 0 ? `
+                        <div class="fintech-card rounded-3xl p-16 text-center border border-white/10">
+                            <i class="fa-solid fa-check-double text-6xl text-emerald-400 mx-auto mb-5"></i>
+                            <div class="text-2xl font-semibold">All clear!</div>
+                            <p class="text-slate-400 mt-2 max-w-xs mx-auto">No new subscriptions detected. Great job staying on top of things.</p>
+                            <button onclick="simulateEmailScan()" class="mt-6 px-6 py-2 bg-white/10 text-sm rounded-2xl">Force new scan</button>
+                        </div>
+                    ` : `
+                        <div class="space-y-4">
+                            ${detectedItems.map(item => `
+                                <div class="fintech-card border border-white/10 rounded-3xl p-6">
+                                    <div class="flex items-start gap-x-5">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-12 h-12 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-3xl">${getServiceIcon(item.detectedName)}</div>
+                                        </div>
+                                        
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between">
+                                                <div>
+                                                    <div class="font-semibold text-xl">${item.detectedName}</div>
+                                                    <div class="text-xs text-slate-400 flex items-center gap-x-2 mt-0.5">
+                                                        <span>Detected ${item.detectedDate}</span>
+                                                        <span class="px-1.5">•</span>
+                                                        <span>from ${item.sourceType} (${item.sourceAccount})</span>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="text-right">
+                                                    <div class="font-mono text-xl font-semibold">$${item.detectedAmount}</div>
+                                                    <div class="text-xs text-slate-400">${item.detectedBillingCycle}</div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="mt-3 text-sm bg-white/5 rounded-2xl p-4 border border-white/10 text-slate-300">
+                                                "${item.sourceSnippet}"
+                                            </div>
+                                            
+                                            <div class="mt-4 flex items-center justify-between">
+                                                <div class="flex items-center gap-x-2">
+                                                    <div class="text-xs font-medium text-slate-400">AI CONFIDENCE</div>
+                                                    <div class="flex items-center gap-x-1.5">
+                                                        <div class="w-28 h-2 bg-white/10 rounded-full overflow-hidden">
+                                                            <div class="h-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full" style="width: ${Math.round(item.confidenceScore * 100)}%"></div>
+                                                        </div>
+                                                        <span class="font-mono text-sm font-bold text-blue-400">${Math.round(item.confidenceScore * 100)}%</span>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="flex gap-x-2">
+                                                    <button onclick="rejectDetectedItem('${item.id}')" 
+                                                            class="px-4 py-2 text-xs font-semibold border border-white/20 hover:bg-white/5 rounded-2xl">Reject</button>
+                                                    
+                                                    <button onclick="editDetectedItem('${item.id}')" 
+                                                            class="px-4 py-2 text-xs font-semibold border border-white/20 hover:bg-white/5 rounded-2xl">Edit details</button>
+                                                    
+                                                    <button onclick="approveDetectedItem('${item.id}')" 
+                                                            class="px-6 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl flex items-center gap-x-2">
+                                                        <i class="fa-solid fa-check"></i>
+                                                        <span>APPROVE</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // Alerts Page
+        function renderAlerts(container) {
+            const html = `
+                <div class="max-w-[900px]">
+                    <h1 class="section-header mb-2">Alerts &amp; Reminders</h1>
+                    <p class="text-slate-400 mb-8">Manage when and how you get notified about renewals and trial endings</p>
+                    
+                    <div class="fintech-card rounded-3xl p-8 border border-white/10 mb-8">
+                        <div class="font-semibold mb-5 flex items-center gap-x-2">
+                            <i class="fa-solid fa-bell text-lg"></i>
+                            <span>Notification Preferences</span>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-5">
+                                <div>
+                                    <div class="font-medium">Email reminders</div>
+                                    <div class="text-xs text-slate-400">Receive renewal and trial alerts via email</div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between border-b border-white/10 pb-5">
+                                <div>
+                                    <div class="font-medium">Push notifications</div>
+                                    <div class="text-xs text-slate-400">Browser &amp; mobile push alerts</div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div class="font-medium">Weekly digest</div>
+                                    <div class="text-xs text-slate-400">Summary of upcoming charges every Sunday</div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex items-center justify-between mb-4 px-1">
+                            <div class="font-semibold">Scheduled Reminders</div>
+                            <div class="text-xs text-slate-400">${reminders.length} upcoming</div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            ${reminders.map(rem => {
+                                const sub = subscriptions.find(s => s.id === rem.subscriptionId) || trials.find(t => t.id === rem.subscriptionId);
+                                if (!sub) return '';
+                                
+                                const remindDate = new Date(rem.remindAt);
+                                return `
+                                    <div class="fintech-card border border-white/10 rounded-2xl px-6 py-4 flex items-center justify-between">
+                                        <div class="flex items-center gap-x-4">
+                                            <div class="w-9 h-9 bg-white/10 rounded-2xl flex items-center justify-center flex-shrink-0">${getServiceIcon(sub.name)}</div>
+                                            <div>
+                                                <div class="font-medium">${sub.name}</div>
+                                                <div class="text-xs text-slate-400">${rem.type === 'renewal' ? 'Renewal reminder' : 'Trial ending reminder'} • ${remindDate.toLocaleDateString('en-US', {month:'short', day:'numeric'})}</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="flex items-center gap-x-4">
+                                            <div class="text-xs px-3 py-1 bg-white/10 rounded-xl">${rem.channel}</div>
+                                            <button onclick="cancelReminder('${rem.id}')" class="text-xs text-red-400 hover:text-red-300">Cancel</button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // Helper: Get icon for service
+        function getServiceIcon(name) {
+            const lower = name.toLowerCase();
+            if (lower.includes('netflix')) return '📺';
+            if (lower.includes('spotify')) return '🎵';
+            if (lower.includes('youtube')) return '▶️';
+            if (lower.includes('chatgpt') || lower.includes('openai')) return '🤖';
+            if (lower.includes('adobe')) return '🎨';
+            if (lower.includes('notion')) return '📝';
+            if (lower.includes('google')) return '🔍';
+            if (lower.includes('xbox') || lower.includes('game')) return '🎮';
+            if (lower.includes('canva')) return '🖼️';
+            if (lower.includes('duolingo')) return '🦉';
+            if (lower.includes('figma')) return '🎨';
+            if (lower.includes('midjourney')) return '🖼️';
+            if (lower.includes('hulu')) return '📺';
+            if (lower.includes('dropbox')) return '📦';
+            if (lower.includes('grammarly')) return '✍️';
+            return '📱';
+        }
+
+        // Show Subscription Detail
+        function showSubscriptionDetail(id) {
+            const sub = subscriptions.find(s => s.id === id);
+            if (!sub) return;
+            
+            currentSubscriptionId = id;
+            
+            const modal = document.getElementById('detail-modal');
+            const header = document.getElementById('detail-header');
+            const body = document.getElementById('detail-body');
+            const lastSynced = document.getElementById('detail-last-synced');
+            
+            const nextDate = new Date(sub.nextBillingDate);
+            const daysLeft = Math.ceil((nextDate - new Date('2026-04-28')) / (1000*60*60*24));
+            
+            header.innerHTML = `
+                <div class="flex items-center gap-x-4">
+                    <div class="w-14 h-14 bg-white/10 rounded-3xl flex items-center justify-center text-4xl">${getServiceIcon(sub.name)}</div>
+                    <div>
+                        <div class="flex items-center gap-x-3">
+                            <span class="font-display text-3xl font-semibold">${sub.name}</span>
+                            <span class="status-pill bg-emerald-500/20 text-emerald-400 text-xs px-3">${sub.status.toUpperCase()}</span>
+                        </div>
+                        <div class="text-sm text-slate-400">${sub.category} • ${sub.paymentSource}</div>
+                    </div>
+                </div>
+            `;
+            
+            body.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-8">
+                    <div>
+                        <div class="text-xs uppercase tracking-widest text-slate-400 mb-2">BILLING DETAILS</div>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <div class="text-xs text-slate-400">Monthly amount</div>
+                                <div class="text-4xl font-semibold tabular-nums mt-1">$${sub.amount}</div>
+                                <div class="text-xs text-emerald-400">${sub.billingCycle}</div>
+                            </div>
+                            
+                            <div class="pt-4 border-t border-white/10">
+                                <div class="flex justify-between text-sm py-1">
+                                    <span class="text-slate-400">Next billing date</span>
+                                    <span class="font-medium">${nextDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+                                </div>
+                                <div class="flex justify-between text-sm py-1">
+                                    <span class="text-slate-400">Days until renewal</span>
+                                    <span class="font-medium ${daysLeft <= 7 ? 'text-red-400' : ''}">${daysLeft} days</span>
+                                </div>
+                                <div class="flex justify-between text-sm py-1">
+                                    <span class="text-slate-400">Connected account</span>
+                                    <span class="font-medium">${sub.connectedAccount}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="text-xs uppercase tracking-widest text-slate-400 mb-2">NOTES &amp; TAGS</div>
+                        
+                        <div class="bg-white/5 rounded-2xl p-4 text-sm min-h-[92px]">
+                            ${sub.notes || '<span class="text-slate-500 italic">No notes added yet</span>'}
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2 mt-3">
+                            ${sub.tags.map(tag => `<span class="px-3 py-1 bg-white/10 text-xs rounded-2xl">#${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 pt-6 border-t border-white/10">
+                    <div class="text-xs uppercase tracking-widest text-slate-400 mb-3">REMINDERS</div>
+                    
+                    <div class="flex items-center gap-x-4">
+                        <button onclick="setReminderForSub('${sub.id}')" class="flex-1 py-3 bg-white/5 hover:bg-white/10 rounded-2xl text-sm font-medium flex items-center justify-center gap-x-2">
+                            <i class="fa-solid fa-bell"></i>
+                            <span>Set custom reminder</span>
+                        </button>
+                        
+                        <div class="text-xs text-center px-4 text-slate-400">or</div>
+                        
+                        <button onclick="openCancellationAssistant()" class="flex-1 py-3 bg-red-600/10 hover:bg-red-600/20 text-red-400 rounded-2xl text-sm font-medium flex items-center justify-center gap-x-2 border border-red-600/30">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>Start cancellation</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            lastSynced.innerText = new Date(sub.updatedAt).toLocaleDateString();
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function editSubscriptionFromDetail() {
+            hideDetailModal();
+            const sub = subscriptions.find(s => s.id === currentSubscriptionId);
+            if (!sub) return;
+            
+            // Pre-fill add modal with current values (reuse add modal for edit)
+            showAddModal(true, sub);
+        }
+
+        // Add / Edit Subscription
+        function showAddModal(isEdit = false, existingSub = null) {
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            if (isEdit && existingSub) {
+                // Pre-fill for edit
+                document.getElementById('add-name').value = existingSub.name;
+                document.getElementById('add-category').value = existingSub.category;
+                document.getElementById('add-amount').value = existingSub.amount;
+                document.getElementById('add-cycle').value = existingSub.billingCycle;
+                document.getElementById('add-next-date').value = existingSub.nextBillingDate;
+                document.getElementById('add-payment').value = existingSub.paymentSource;
+                document.getElementById('add-account').value = existingSub.connectedAccount;
+                document.getElementById('add-notes').value = existingSub.notes || '';
+                
+                // Change button text
+                const btns = modal.querySelectorAll('button');
+                btns[btns.length - 1].innerHTML = `<i class="fa-solid fa-save"></i> <span>Save Changes</span>`;
+                btns[btns.length - 1].onclick = () => updateSubscription(existingSub.id);
+            } else {
+                // Reset form for new
+                document.getElementById('add-name').value = 'New Service';
+                document.getElementById('add-category').value = 'Productivity';
+                document.getElementById('add-amount').value = '9.99';
+                document.getElementById('add-cycle').value = 'monthly';
+                document.getElementById('add-next-date').value = '2026-05-20';
+                document.getElementById('add-payment').value = 'PayPal •••• 4821';
+                document.getElementById('add-account').value = 'personal@email.com';
+                document.getElementById('add-notes').value = '';
+                
+                const btns = modal.querySelectorAll('button');
+                btns[btns.length - 1].innerHTML = `<i class="fa-solid fa-plus"></i> <span>Add Subscription</span>`;
+                btns[btns.length - 1].onclick = () => addNewSubscription();
+            }
+        }
+
+        function hideAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function addNewSubscription() {
+            const name = document.getElementById('add-name').value || 'Unnamed Service';
+            const category = document.getElementById('add-category').value;
+            const amount = parseFloat(document.getElementById('add-amount').value) || 9.99;
+            const billingCycle = document.getElementById('add-cycle').value;
+            const nextBillingDate = document.getElementById('add-next-date').value;
+            const paymentSource = document.getElementById('add-payment').value;
+            const connectedAccount = document.getElementById('add-account').value;
+            const notes = document.getElementById('add-notes').value;
+            
+            if (!name || amount <= 0 || !nextBillingDate) {
+                showToast('Please fill all required fields (name, amount > 0, next billing date)', 'error');
+                return;
+            }
+            
+            const newSub = {
+                id: 'sub_' + Date.now(),
+                name,
+                category,
+                amount,
+                currency: "USD",
+                billingCycle,
+                nextBillingDate,
+                paymentSource,
+                connectedAccount,
+                status: "active",
+                isTrial: false,
+                trialEndDate: null,
+                cancellationUrl: "https://example.com/cancel",
+                confidenceScore: 1.0,
+                notes,
+                tags: [],
+                lastDetectedSource: "manual",
+                createdAt: "2026-04-28",
+                updatedAt: "2026-04-28"
+            };
+            
+            subscriptions.push(newSub);
+            updateBadges();
+            saveState(); // Phase 2 persistence
+            
+            hideAddModal();
+            
+            showToast(`Added ${name} successfully`, 'success');
+            
+            // Refresh current view
+            const main = document.getElementById('main-content');
+            if (currentView === 'subscriptions') {
+                renderSubscriptions(main);
+            } else if (currentView === 'dashboard') {
+                renderDashboard(main);
+            }
+            
+            // Add to activity
+            activityLog.unshift({ id: Date.now(), type: 'approve', message: `Manually added ${name}`, time: 'just now' });
+            saveState(); // Phase 2 persistence
+        }
+
+        function updateSubscription(id) {
+            const subIndex = subscriptions.findIndex(s => s.id === id);
+            if (subIndex === -1) return;
+            
+            const sub = subscriptions[subIndex];
+            
+            sub.name = document.getElementById('add-name').value;
+            sub.category = document.getElementById('add-category').value;
+            sub.amount = parseFloat(document.getElementById('add-amount').value);
+            sub.billingCycle = document.getElementById('add-cycle').value;
+            sub.nextBillingDate = document.getElementById('add-next-date').value;
+            sub.paymentSource = document.getElementById('add-payment').value;
+            sub.connectedAccount = document.getElementById('add-account').value;
+            sub.notes = document.getElementById('add-notes').value;
+            sub.updatedAt = "2026-04-28";
+            saveState(); // Phase 2 persistence
+            
+            hideAddModal();
+            showToast('Subscription updated', 'success');
+            
+            const main = document.getElementById('main-content');
+            if (currentView === 'subscriptions') renderSubscriptions(main);
+            else if (currentView === 'dashboard') renderDashboard(main);
+        }
+
+        // Detected Item Actions
+        function approveDetectedItem(id) {
+            const itemIndex = detectedItems.findIndex(d => d.id === id);
+            if (itemIndex === -1) return;
+            
+            const item = detectedItems[itemIndex];
+            
+            // Create new subscription from detected item
+            const newSub = {
+                id: 'sub_' + Date.now(),
+                name: item.detectedName,
+                category: "Other",
+                amount: item.detectedAmount,
+                currency: "USD",
+                billingCycle: item.detectedBillingCycle,
+                nextBillingDate: "2026-05-20", // default future date
+                paymentSource: "PayPal",
+                connectedAccount: item.sourceAccount,
+                status: "active",
+                isTrial: false,
+                trialEndDate: null,
+                cancellationUrl: "https://example.com/cancel",
+                confidenceScore: item.confidenceScore,
+                notes: `Auto-detected from ${item.sourceType}`,
+                tags: [],
+                lastDetectedSource: item.sourceType,
+                createdAt: "2026-04-28",
+                updatedAt: "2026-04-28"
+            };
+            
+            subscriptions.push(newSub);
+            detectedItems.splice(itemIndex, 1);
+            
+            updateBadges();
+            saveState(); // Phase 2 persistence
+            showToast(`Approved ${item.detectedName} and added to subscriptions`, 'success');
+            
+            // Refresh review queue
+            const main = document.getElementById('main-content');
+            renderReviewQueue(main);
+            
+            // Log activity
+            activityLog.unshift({ id: Date.now(), type: 'approve', message: `Approved AI detection: ${item.detectedName}`, time: 'just now' });
+            saveState(); // Phase 2 persistence
+        }
+
+        function rejectDetectedItem(id) {
+            const itemIndex = detectedItems.findIndex(d => d.id === id);
+            if (itemIndex === -1) return;
+            
+            const item = detectedItems[itemIndex];
+            detectedItems.splice(itemIndex, 1);
+            
+            updateBadges();
+            saveState(); // Phase 2 persistence
+            showToast(`Rejected ${item.detectedName}`, 'info');
+            
+            const main = document.getElementById('main-content');
+            renderReviewQueue(main);
+        }
+
+        function editDetectedItem(id) {
+            const item = detectedItems.find(d => d.id === id);
+            if (!item) return;
+            
+            // Simple edit: prompt for new amount or name
+            const newName = prompt('Edit service name:', item.detectedName);
+            if (newName === null) return;
+            
+            const newAmount = parseFloat(prompt('Edit amount:', item.detectedAmount));
+            if (isNaN(newAmount)) return;
+            
+            item.detectedName = newName;
+            item.detectedAmount = newAmount;
+            
+            const main = document.getElementById('main-content');
+            renderReviewQueue(main);
+            
+            showToast('Detection updated. You can now approve it.', 'success');
+        }
+
+        // Trial actions
+        function showTrialDetail(id) {
+            const trial = trials.find(t => t.id === id);
+            if (!trial) return;
+            
+            const modal = document.getElementById('detail-modal');
+            const header = document.getElementById('detail-header');
+            const body = document.getElementById('detail-body');
+            
+            header.innerHTML = `
+                <div class="flex items-center gap-x-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-amber-500 to-orange-500 rounded-3xl flex items-center justify-center text-white text-4xl">${getServiceIcon(trial.name)}</div>
+                    <div>
+                        <div class="flex items-center gap-x-3">
+                            <span class="font-display text-3xl font-semibold">${trial.name}</span>
+                            <span class="status-pill bg-amber-500/20 text-amber-400">${trial.status.replace('_', ' ').toUpperCase()}</span>
+                        </div>
+                        <div class="text-sm text-slate-400">${trial.category}</div>
+                    </div>
+                </div>
+            `;
+            
+            const endDate = new Date(trial.trialEndDate);
+            
+            body.innerHTML = `
+                <div class="grid grid-cols-2 gap-8">
+                    <div>
+                        <div class="text-xs text-slate-400">TRIAL ENDS</div>
+                        <div class="text-5xl font-semibold tabular-nums mt-1 text-amber-400">${trial.daysRemaining}</div>
+                        <div class="text-sm">days remaining</div>
+                        
+                        <div class="mt-8">
+                            <div class="text-xs text-slate-400">CONVERTS TO</div>
+                            <div class="font-semibold">$${trial.convertsToAmount} / ${trial.billingCycle}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-sm space-y-4">
+                        <div>
+                            <div class="text-xs text-slate-400">PAYMENT METHOD</div>
+                            <div>${trial.paymentSource}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-400">CONNECTED ACCOUNT</div>
+                            <div>${trial.connectedAccount}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-slate-400">TRIAL PERIOD</div>
+                            <div>${new Date(trial.trialStartDate).toLocaleDateString()} — ${endDate.toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 pt-6 border-t border-white/10 flex gap-x-3">
+                    <button onclick="cancelTrial('${trial.id}'); hideDetailModal();" class="flex-1 py-3 bg-red-600 hover:bg-red-700 rounded-2xl text-sm font-semibold flex items-center justify-center gap-x-2">
+                        <i class="fa-solid fa-ban"></i> CANCEL TRIAL
+                    </button>
+                    
+                    <button onclick="convertTrialToSubscription('${trial.id}'); hideDetailModal();" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 rounded-2xl text-sm font-semibold flex items-center justify-center gap-x-2">
+                        <i class="fa-solid fa-check"></i> KEEP / CONVERT TO PAID
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function cancelTrial(id) {
+            const trialIndex = trials.findIndex(t => t.id === id);
+            if (trialIndex === -1) return;
+            
+            const trial = trials[trialIndex];
+            
+            // Mark as canceled
+            trial.status = 'canceled';
+            trial.daysRemaining = 0;
+            saveState(); // Phase 2 persistence
+            
+            showToast(`Canceled ${trial.name} trial`, 'success');
+            
+            // Refresh trials view if open
+            const main = document.getElementById('main-content');
+            if (currentView === 'trials') {
+                renderTrials(main);
+            } else if (currentView === 'dashboard') {
+                renderDashboard(main);
+            }
+            
+            // Close detail if open
+            hideDetailModal();
+            
+            // Add activity
+            activityLog.unshift({ id: Date.now(), type: 'approve', message: `Canceled trial: ${trial.name}`, time: 'just now' });
+        }
+
+        function convertTrialToSubscription(id) {
+            const trialIndex = trials.findIndex(t => t.id === id);
+            if (trialIndex === -1) return;
+            
+            const trial = trials[trialIndex];
+            
+            // Create subscription from trial
+            const newSub = {
+                id: 'sub_' + Date.now(),
+                name: trial.name,
+                category: trial.category,
+                amount: trial.convertsToAmount,
+                currency: "USD",
+                billingCycle: trial.billingCycle,
+                nextBillingDate: trial.trialEndDate,
+                paymentSource: trial.paymentSource,
+                connectedAccount: trial.connectedAccount,
+                status: "active",
+                isTrial: false,
+                trialEndDate: null,
+                cancellationUrl: trial.cancellationUrl,
+                confidenceScore: 0.95,
+                notes: "Converted from free trial",
+                tags: ["trial-converted"],
+                lastDetectedSource: "trial",
+                createdAt: "2026-04-28",
+                updatedAt: "2026-04-28"
+            };
+            
+            subscriptions.push(newSub);
+            trials.splice(trialIndex, 1);
+            
+            updateBadges();
+            saveState(); // Phase 2 persistence
+            showToast(`${trial.name} converted to paid subscription`, 'success');
+            
+            hideDetailModal();
+            
+            const main = document.getElementById('main-content');
+            if (currentView === 'trials') renderTrials(main);
+            else if (currentView === 'subscriptions') renderSubscriptions(main);
+            else if (currentView === 'dashboard') renderDashboard(main);
+        }
+
+        function setTrialReminder(id) {
+            const trial = trials.find(t => t.id === id);
+            if (!trial) return;
+            
+            const newDate = prompt('Set reminder date (YYYY-MM-DD):', trial.trialEndDate);
+            if (!newDate) return;
+            
+            reminders.push({
+                id: 'rem_' + Date.now(),
+                subscriptionId: id,
+                type: 'trial_end',
+                remindAt: newDate,
+                channel: 'email',
+                status: 'scheduled'
+            });
+            saveState(); // Phase 2 persistence
+            
+            showToast('Reminder set for ' + trial.name, 'success');
+            
+            // Refresh if on alerts
+            if (currentView === 'alerts') {
+                const main = document.getElementById('main-content');
+                renderAlerts(main);
+            }
+        }
+
+        // Cancellation Assistant
+        let currentCancelSubId = null;
+
+        function openCancellationAssistant() {
+            hideDetailModal();
+            
+            const sub = subscriptions.find(s => s.id === currentSubscriptionId);
+            if (!sub) return;
+            
+            currentCancelSubId = currentSubscriptionId;
+            
+            const modal = document.getElementById('cancel-modal');
+            const serviceNameEl = document.getElementById('cancel-service-name');
+            const linkEl = document.getElementById('cancel-link');
+            const stepsEl = document.getElementById('cancel-steps');
+            
+            serviceNameEl.innerText = sub.name;
+            linkEl.href = sub.cancellationUrl;
+            
+            // Service-specific instructions
+            let stepsHTML = '';
+            const lowerName = sub.name.toLowerCase();
+            
+            if (lowerName.includes('netflix')) {
+                stepsHTML = `<ol class="list-decimal pl-5 space-y-1 text-sm"><li>Log into your Netflix account</li><li>Go to Account settings</li><li>Click "Cancel Membership"</li><li>Confirm cancellation</li></ol>`;
+            } else if (lowerName.includes('spotify')) {
+                stepsHTML = `<ol class="list-decimal pl-5 space-y-1 text-sm"><li>Open Spotify app or website</li><li>Go to Account → Subscription</li><li>Click "Cancel Premium"</li><li>Follow on-screen prompts</li></ol>`;
+            } else if (lowerName.includes('adobe')) {
+                stepsHTML = `<ol class="list-decimal pl-5 space-y-1 text-sm"><li>Sign in at account.adobe.com</li><li>Go to Plans &amp; Products</li><li>Select "Manage plan"</li><li>Choose "Cancel plan"</li></ol>`;
+            } else {
+                stepsHTML = `<ol class="list-decimal pl-5 space-y-1 text-sm"><li>Log into your account on the official website</li><li>Navigate to billing or subscription settings</li><li>Look for "Cancel" or "End subscription"</li><li>Confirm your choice</li></ol>`;
+            }
+            
+            stepsEl.innerHTML = stepsHTML;
+            
+            // Clear email textarea
+            document.getElementById('cancel-email-text').value = '';
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideCancelModal() {
+            const modal = document.getElementById('cancel-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        async function generateAICancellationEmail() {
+            const sub = subscriptions.find(s => s.id === currentCancelSubId);
+            if (!sub) return;
+            
+            const textarea = document.getElementById('cancel-email-text');
+            const btn = document.querySelector('button[onclick="generateAICancellationEmail()"]');
+            
+            textarea.value = 'Generating AI email...';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Generating...'; }
+            
+            try {
+                const res = await fetch('/api/ai-email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        serviceName: sub.name,
+                        amount: sub.amount,
+                        billingCycle: sub.billingCycle,
+                        email: sub.connectedAccount,
+                        subscriptionId: sub.id
+                    })
+                });
+                const data = await res.json();
+                if (data.email) {
+                    textarea.value = data.email;
+                    showToast('AI email generated successfully!', 'success');
+                } else {
+                    throw new Error('No email returned');
+                }
+            } catch (err) {
+                const fallback = `Subject: Request to Cancel My ${sub.name} Subscription\n\nDear ${sub.name} Support Team,\n\nI am writing to formally request the cancellation of my ${sub.name} subscription associated with ${sub.connectedAccount}.\n\nSubscription ID: ${sub.id}\nPlan: ${sub.billingCycle} at $${sub.amount}\n\nPlease cancel immediately and send confirmation.\n\nThank you,\n${currentUser.name}\n${sub.connectedAccount}`;
+                textarea.value = fallback;
+                showToast('Using offline template (AI unavailable)', 'info');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generate with AI'; }
+            }
+        }
+
+        function copyCancellationEmail() {
+            const textarea = document.getElementById('cancel-email-text');
+            if (!textarea.value.trim()) {
+                showToast('Generate the email first', 'info');
+                return;
+            }
+            
+            navigator.clipboard.writeText(textarea.value).then(() => {
+                showToast('Email copied to clipboard!', 'success');
+            }).catch(() => {
+                // Fallback
+                textarea.select();
+                document.execCommand('copy');
+                showToast('Email copied to clipboard!', 'success');
+            });
+        }
+
+        function markAsCanceled() {
+            if (!currentCancelSubId) return;
+            
+            const subIndex = subscriptions.findIndex(s => s.id === currentCancelSubId);
+            if (subIndex === -1) return;
+            
+            const sub = subscriptions[subIndex];
+            sub.status = 'canceled';
+            sub.updatedAt = "2026-04-28";
+            saveState(); // Phase 2 persistence
+            
+            hideCancelModal();
+            showToast(`${sub.name} marked as canceled`, 'success');
+            
+            // Refresh views
+            const main = document.getElementById('main-content');
+            if (currentView === 'subscriptions') renderSubscriptions(main);
+            else if (currentView === 'dashboard') renderDashboard(main);
+            
+            // Log
+            activityLog.unshift({ id: Date.now(), type: 'approve', message: `Canceled subscription: ${sub.name}`, time: 'just now' });
+            saveState(); // Phase 2 persistence
+        }
+
+        // Simulate Scan
+        function simulateEmailScan() {
+            const btns = document.querySelectorAll('button');
+            const originalTexts = [];
+            
+            btns.forEach((btn, i) => {
+                if (btn.innerText.includes('Scan') || btn.innerText.includes('Detect')) {
+                    originalTexts[i] = btn.innerHTML;
+                    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Scanning...`;
+                    btn.disabled = true;
+                }
+            });
+            
+            setTimeout(() => {
+                // Add a new random detected item
+                const possibleDetections = [
+                    { name: "HBO Max", amount: 15.99, cycle: "monthly", source: "email", snippet: "Your HBO Max subscription renews soon..." },
+                    { name: "Amazon Prime", amount: 14.99, cycle: "yearly", source: "paypal", snippet: "Amazon Prime membership auto-renewal processed" },
+                    { name: "Apple Music", amount: 10.99, cycle: "monthly", source: "email", snippet: "Receipt for Apple Music subscription" },
+                    { name: "LinkedIn Premium", amount: 29.99, cycle: "monthly", source: "email", snippet: "LinkedIn Premium billing notice" }
+                ];
+                
+                const random = possibleDetections[Math.floor(Math.random() * possibleDetections.length)];
+                
+                const newDetected = {
+                    id: "detect_" + Date.now(),
+                    detectedName: random.name,
+                    detectedAmount: random.amount,
+                    detectedBillingCycle: random.cycle,
+                    detectedDate: "2026-04-28",
+                    sourceType: random.source,
+                    sourceAccount: "personal@email.com",
+                    sourceSnippet: random.snippet,
+                    confidenceScore: 0.85 + Math.random() * 0.12,
+                    status: "needs_review",
+                    suggestedAction: "approve_as_subscription"
+                };
+                
+                detectedItems.push(newDetected);
+                updateBadges();
+                
+                // Restore buttons
+                btns.forEach((btn, i) => {
+                    if (btn.disabled) {
+                        btn.innerHTML = originalTexts[i] || 'Scan';
+                        btn.disabled = false;
+                    }
+                });
+                
+                showToast(`New detection found: ${random.name}`, 'success');
+                
+                // If on review page, refresh it
+                if (currentView === 'review') {
+                    const main = document.getElementById('main-content');
+                    renderReviewQueue(main);
+                } else {
+                    // Show notification to go to review
+                    showToast('New item in AI Review Queue', 'info');
+                }
+            }, 1650);
+        }
+
+        // Connect Account (onboarding)
+        function connectAccount(provider) {
+            showToast(`Connecting to ${provider}...`, 'info');
+            
+            setTimeout(() => {
+                showToast(`${provider} connected successfully! (Read-only access granted)`, 'success');
+                
+                // If onboarding modal open, close it and start demo
+                const onboarding = document.getElementById('onboarding-modal');
+                if (!onboarding.classList.contains('hidden')) {
+                    hideOnboarding();
+                    setTimeout(() => {
+                        const main = document.getElementById('main-content');
+                        renderDashboard(main);
+                        showToast('Demo data loaded. Explore the app!', 'success');
+                    }, 800);
+                }
+            }, 900);
+        }
+
+        function startDemoMode() {
+            hideOnboarding();
+            
+            setTimeout(() => {
+                const main = document.getElementById('main-content');
+                renderDashboard(main);
+                showToast('Welcome to SubSentinel AI! All data is mock for demo.', 'success');
+                
+                // Show a tip after a delay
+                setTimeout(() => {
+                    showToast('Tip: Try the "Scan for new activity" button', 'info');
+                }, 4500);
+            }, 300);
+        }
+
+        function hideOnboarding() {
+            const modal = document.getElementById('onboarding-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        // Phase 4: User Dropdown & Auth
+        function showUserDropdown() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('hidden');
+            
+            // Close on outside click
+            setTimeout(() => {
+                document.addEventListener('click', function closeDropdown(e) {
+                    if (!dropdown.contains(e.target)) {
+                        dropdown.classList.add('hidden');
+                        document.removeEventListener('click', closeDropdown);
+                    }
+                }, { once: true });
+            }, 10);
+        }
+        
+        function hideUserDropdown() {
+            document.getElementById('user-dropdown').classList.add('hidden');
+        }
+        
+        function updateUserUI() {
+            document.getElementById('user-name').innerText = currentUser.name.split(' ')[0];
+            document.getElementById('user-email').innerText = currentUser.email;
+            document.getElementById('user-avatar').innerText = currentUser.avatar;
+            document.getElementById('dropdown-user-name').innerText = currentUser.name;
+        }
+        
+        function showLoginModal() {
+            const modal = document.createElement('div');
+            modal.className = `fixed inset-0 bg-black/90 backdrop-blur z-[100] flex items-center justify-center p-6`;
+            modal.innerHTML = `
+                <div class="modal bg-[#0f1c3a] w-full max-w-md rounded-3xl border border-white/10 overflow-hidden">
+                    <div class="px-10 pt-10 pb-8 text-center">
+                        <div class="mx-auto w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-3xl flex items-center justify-center mb-6">
+                            <i class="fa-solid fa-shield-halved text-white text-4xl"></i>
+                        </div>
+                        <div class="font-display text-3xl font-semibold tracking-tighter">Welcome back</div>
+                        <div class="text-slate-400 mt-2">Sign in to SubSentinel AI</div>
+                    </div>
+                    
+                    <div class="px-8 pb-8">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-xs font-medium text-slate-400 block mb-1.5">EMAIL</label>
+                                <input id="login-email" type="email" value="jamie@demo.com" class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="text-xs font-medium text-slate-400 block mb-1.5">PASSWORD</label>
+                                <input id="login-password" type="password" value="demo123" class="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+                        
+                        <button onclick="performLogin(this)" class="mt-6 w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-2xl flex items-center justify-center gap-x-2">
+                            Sign in
+                        </button>
+                        
+                        <div class="text-center mt-6 text-xs text-slate-400">
+                            Demo mode • Use any email + password "demo123"
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function performLogin(btn) {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || password !== 'demo123') {
+                showToast('Invalid credentials. Use password "demo123"', 'error');
+                return;
+            }
+            
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Signing in...`;
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                isLoggedIn = true;
+                currentUser.email = email;
+                currentUser.name = email.split('@')[0].replace('.', ' ').replace(/\b\w/g, c => c.toUpperCase());
+                currentUser.avatar = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+                
+                saveState();
+                btn.closest('.fixed').remove();
+                
+                // Show main app
+                document.getElementById('main-app').classList.remove('hidden');
+                updateUserUI();
+                showToast(`Welcome back, ${currentUser.name.split(' ')[0]}!`, 'success');
+                
+                // Load initial dashboard
+                const main = document.getElementById('main-content');
+                renderDashboard(main);
+            }, 900);
+        }
+        
+        function signOut() {
+            if (!confirm('Sign out of SubSentinel?')) return;
+            
+            isLoggedIn = false;
+            saveState();
+            
+            // Hide main app and show login
+            document.getElementById('main-app').classList.add('hidden');
+            showLoginModal();
+            
+            showToast('Signed out successfully', 'info');
+        }
+
+        // Phase 3: Integrations View
+        function renderIntegrations(container) {
+            const connectedCount = Object.values(connectedAccounts).filter(Boolean).length;
+            
+            const html = `
+                <div class="max-w-[1100px]">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h1 class="section-header">Integrations</h1>
+                            <p class="text-slate-400">Connect your email and payment accounts for automatic detection. All connections use read-only access.</p>
+                        </div>
+                        <div class="px-4 py-2 bg-emerald-500/10 text-emerald-400 rounded-2xl text-sm font-semibold flex items-center gap-x-2">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>${connectedCount} of 3 connected • Encrypted</span>
+                        </div>
+                    </div>
+
+                    <!-- Connected Services -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                        <!-- Gmail -->
+                        <div class="fintech-card border border-white/10 rounded-3xl p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center gap-x-4">
+                                    <div class="w-12 h-12 bg-red-500/20 rounded-2xl flex items-center justify-center">
+                                        <i class="fa-brands fa-google text-red-400 text-3xl"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-xl">Gmail</div>
+                                        <div class="text-xs text-slate-400">Google Workspace</div>
+                                    </div>
+                                </div>
+                                ${connectedAccounts.gmail ? 
+                                    '<div class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-bold rounded-full">CONNECTED</div>' : 
+                                    '<div class="px-3 py-1 bg-slate-500/20 text-slate-400 text-xs font-bold rounded-full">DISCONNECTED</div>'}
+                            </div>
+                            
+                            <div class="text-sm text-slate-400 mb-4">
+                                ${connectedAccounts.gmail ? 
+                                    'Last synced: just now • 2,847 emails scanned' : 
+                                    'Connect to scan for receipts and subscription confirmations'}
+                            </div>
+                            
+                            <div class="flex gap-x-3">
+                                ${connectedAccounts.gmail ? 
+                                    `<button onclick="disconnectAccount('gmail')" class="flex-1 py-2.5 text-sm font-semibold border border-white/20 hover:bg-white/5 rounded-2xl">Disconnect</button>
+                                     <button onclick="syncAccount('gmail')" class="flex-1 py-2.5 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 rounded-2xl">Sync Now</button>` : 
+                                    `<button onclick="connectAccountOAuth('Gmail')" class="flex-1 py-2.5 text-sm font-semibold bg-blue-600 hover:bg-blue-700 rounded-2xl">Connect Gmail</button>`}
+                            </div>
+                        </div>
+
+                        <!-- Outlook -->
+                        <div class="fintech-card border border-white/10 rounded-3xl p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center gap-x-4">
+                                    <div class="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center">
+                                        <i class="fa-brands fa-microsoft text-blue-400 text-3xl"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-xl">Outlook</div>
+                                        <div class="text-xs text-slate-400">Microsoft 365</div>
+                                    </div>
+                                </div>
+                                ${connectedAccounts.outlook ? 
+                                    '<div class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-bold rounded-full">CONNECTED</div>' : 
+                                    '<div class="px-3 py-1 bg-slate-500/20 text-slate-400 text-xs font-bold rounded-full">DISCONNECTED</div>'}
+                            </div>
+                            
+                            <div class="text-sm text-slate-400 mb-4">
+                                ${connectedAccounts.outlook ? 
+                                    'Last synced: 12 min ago • 1,204 emails scanned' : 
+                                    'Connect to scan for receipts and subscription confirmations'}
+                            </div>
+                            
+                            <div class="flex gap-x-3">
+                                ${connectedAccounts.outlook ? 
+                                    `<button onclick="disconnectAccount('outlook')" class="flex-1 py-2.5 text-sm font-semibold border border-white/20 hover:bg-white/5 rounded-2xl">Disconnect</button>
+                                     <button onclick="syncAccount('outlook')" class="flex-1 py-2.5 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 rounded-2xl">Sync Now</button>` : 
+                                    `<button onclick="connectAccountOAuth('Outlook')" class="flex-1 py-2.5 text-sm font-semibold bg-blue-600 hover:bg-blue-700 rounded-2xl">Connect Outlook</button>`}
+                            </div>
+                        </div>
+
+                        <!-- PayPal -->
+                        <div class="fintech-card border border-white/10 rounded-3xl p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center gap-x-4">
+                                    <div class="w-12 h-12 bg-blue-600/20 rounded-2xl flex items-center justify-center">
+                                        <i class="fa-brands fa-paypal text-blue-400 text-3xl"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-xl">PayPal</div>
+                                        <div class="text-xs text-slate-400">Payments</div>
+                                    </div>
+                                </div>
+                                ${connectedAccounts.paypal ? 
+                                    '<div class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-bold rounded-full">CONNECTED</div>' : 
+                                    '<div class="px-3 py-1 bg-slate-500/20 text-slate-400 text-xs font-bold rounded-full">DISCONNECTED</div>'}
+                            </div>
+                            
+                            <div class="text-sm text-slate-400 mb-4">
+                                ${connectedAccounts.paypal ? 
+                                    'Last synced: 3 min ago • 87 transactions' : 
+                                    'Connect to import recurring payments and billing agreements'}
+                            </div>
+                            
+                            <div class="flex gap-x-3">
+                                ${connectedAccounts.paypal ? 
+                                    `<button onclick="disconnectAccount('paypal')" class="flex-1 py-2.5 text-sm font-semibold border border-white/20 hover:bg-white/5 rounded-2xl">Disconnect</button>
+                                     <button onclick="syncAccount('paypal')" class="flex-1 py-2.5 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 rounded-2xl">Sync Now</button>` : 
+                                    `<button onclick="connectAccountOAuth('PayPal')" class="flex-1 py-2.5 text-sm font-semibold bg-blue-600 hover:bg-blue-700 rounded-2xl">Connect PayPal</button>`}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CSV Import -->
+                    <div class="fintech-card border border-white/10 rounded-3xl p-8 mb-8">
+                        <div class="flex items-center gap-x-4 mb-6">
+                            <div class="w-12 h-12 bg-violet-500/20 rounded-2xl flex items-center justify-center">
+                                <i class="fa-solid fa-file-csv text-violet-400 text-3xl"></i>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-xl">CSV Statement Import</div>
+                                <div class="text-sm text-slate-400">Upload bank or credit card statements to detect subscriptions</div>
+                            </div>
+                        </div>
+                        
+                        <div class="border-2 border-dashed border-white/20 rounded-3xl p-10 text-center hover:border-blue-500/50 transition-colors cursor-pointer" 
+                             onclick="document.getElementById('csv-upload').click()">
+                            <i class="fa-solid fa-cloud-upload-alt text-4xl text-slate-400 mb-4"></i>
+                            <div class="font-semibold">Drop CSV file here or click to browse</div>
+                            <div class="text-xs text-slate-400 mt-1">Supports Chase, Amex, Capital One, and generic formats</div>
+                            <input type="file" id="csv-upload" accept=".csv" class="hidden" onchange="handleCSVImport(event)">
+                        </div>
+                        
+                        <div class="mt-4 text-xs text-center text-slate-500">
+                            Your data is processed locally. No files are uploaded to any server.
+                        </div>
+                    </div>
+
+                    <!-- Security Note -->
+                    <div class="bg-white/5 border border-white/10 rounded-3xl p-6 text-sm">
+                        <div class="flex items-start gap-x-4">
+                            <i class="fa-solid fa-lock text-emerald-400 text-xl mt-1"></i>
+                            <div>
+                                <div class="font-semibold mb-1">Enterprise-grade security</div>
+                                <div class="text-slate-400">All tokens are encrypted at rest using AES-256. We never store your email passwords. Connections use official OAuth 2.0 with the minimum required scopes. You can revoke access at any time from your Google, Microsoft, or PayPal account settings.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        // Phase 3: OAuth Simulation
+        function connectAccountOAuth(provider) {
+            const modal = document.createElement('div');
+            modal.className = `fixed inset-0 bg-black/80 backdrop-blur z-[95] flex items-center justify-center p-6`;
+            modal.innerHTML = `
+                <div class="modal bg-[#0f1c3a] w-full max-w-md rounded-3xl border border-white/10 overflow-hidden">
+                    <div class="px-8 pt-8 pb-6">
+                        <div class="text-center mb-6">
+                            <div class="mx-auto w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-3xl flex items-center justify-center mb-4">
+                                <i class="fa-brands fa-${provider.toLowerCase() === 'gmail' || provider.toLowerCase() === 'outlook' ? 'google' : 'paypal'} text-white text-4xl"></i>
+                            </div>
+                            <div class="font-display text-2xl font-semibold">Connect ${provider}</div>
+                            <div class="text-slate-400 text-sm mt-1">SubSentinel will only read receipts and billing emails</div>
+                        </div>
+                        
+                        <div class="bg-white/5 rounded-2xl p-5 text-xs space-y-3 border border-white/10">
+                            <div class="flex items-start gap-x-3">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                                <div>Read-only access to your inbox</div>
+                            </div>
+                            <div class="flex items-start gap-x-3">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                                <div>Detect subscriptions, trials, and renewals</div>
+                            </div>
+                            <div class="flex items-start gap-x-3">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                                <div>Never send emails or modify your account</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="px-8 py-5 border-t border-white/10 bg-white/5 flex gap-x-3">
+                        <button onclick="this.closest('.fixed').remove()" class="flex-1 py-3 text-sm font-semibold border border-white/20 rounded-2xl hover:bg-white/5">Cancel</button>
+                        <button onclick="completeOAuthConnection('${provider}', this)" class="flex-1 py-3 text-sm font-semibold bg-blue-600 hover:bg-blue-700 rounded-2xl">Allow Access</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function completeOAuthConnection(provider, btn) {
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Connecting...`;
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                const key = provider.toLowerCase() === 'gmail' ? 'gmail' : 
+                           provider.toLowerCase() === 'outlook' ? 'outlook' : 'paypal';
+                
+                connectedAccounts[key] = true;
+                saveState();
+                updateBadges();
+                
+                // Close modal
+                btn.closest('.fixed').remove();
+                
+                showToast(`${provider} connected successfully!`, 'success');
+                
+                // Refresh integrations view
+                const main = document.getElementById('main-content');
+                if (currentView === 'integrations') {
+                    renderIntegrations(main);
+                }
+                
+                // Trigger a scan simulation
+                setTimeout(() => {
+                    simulateEmailScan();
+                }, 800);
+            }, 1200);
+        }
+        
+        function disconnectAccount(key) {
+            if (!confirm(`Disconnect ${key.charAt(0).toUpperCase() + key.slice(1)}?`)) return;
+            
+            connectedAccounts[key] = false;
+            saveState();
+            updateBadges();
+            
+            const main = document.getElementById('main-content');
+            if (currentView === 'integrations') {
+                renderIntegrations(main);
+            }
+            
+            showToast(`${key.charAt(0).toUpperCase() + key.slice(1)} disconnected`, 'info');
+        }
+        
+        function syncAccount(key) {
+            const btns = document.querySelectorAll('button');
+            btns.forEach(b => b.disabled = true);
+            
+            showToast(`Syncing ${key}...`, 'info');
+            
+            setTimeout(() => {
+                btns.forEach(b => b.disabled = false);
+                showToast(`${key.charAt(0).toUpperCase() + key.slice(1)} synced! New items in review queue.`, 'success');
+                simulateEmailScan();
+            }, 1400);
+        }
+        
+        // Phase 3: CSV Import Handler
+        function handleCSVImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const lines = text.trim().split('\n');
+                
+                let imported = 0;
+                
+                // Simple CSV parser: name,amount,cycle,nextDate,category
+                for (let i = 1; i < lines.length; i++) {  // skip header
+                    const cols = lines[i].split(',').map(c => c.trim().replace(/"/g, ''));
+                    if (cols.length < 3) continue;
+                    
+                    const [name, amountStr, cycle, nextDate, category = 'Other'] = cols;
+                    const amount = parseFloat(amountStr);
+                    
+                    if (!name || isNaN(amount)) continue;
+                    
+                    const newSub = {
+                        id: 'sub_csv_' + Date.now() + i,
+                        name,
+                        category: category || 'Other',
+                        amount,
+                        currency: "USD",
+                        billingCycle: cycle.toLowerCase().includes('year') ? 'yearly' : 'monthly',
+                        nextBillingDate: nextDate || '2026-05-28',
+                        paymentSource: 'CSV Import',
+                        connectedAccount: 'csv@import',
+                        status: "active",
+                        isTrial: false,
+                        trialEndDate: null,
+                        cancellationUrl: "https://example.com/cancel",
+                        confidenceScore: 0.85,
+                        notes: "Imported from CSV statement",
+                        tags: ["csv-import"],
+                        lastDetectedSource: "csv",
+                        createdAt: "2026-04-28",
+                        updatedAt: "2026-04-28"
+                    };
+                    
+                    subscriptions.push(newSub);
+                    imported++;
+                }
+                
+                if (imported > 0) {
+                    updateBadges();
+                    saveState();
+                    
+                    showToast(`Imported ${imported} subscriptions from CSV!`, 'success');
+                    
+                    // Switch to subscriptions view
+                    setTimeout(() => {
+                        switchView('subscriptions');
+                    }, 600);
+                } else {
+                    showToast('No valid subscriptions found in CSV', 'error');
+                }
+                
+                // Reset input
+                event.target.value = '';
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Settings / Privacy
+        function showSettings() {
+            const modal = document.createElement('div');
+            modal.className = `fixed inset-0 bg-black/70 backdrop-blur-sm z-[90] flex items-center justify-center p-6`;
+            modal.innerHTML = `
+                <div class="modal bg-[#0f1c3a] w-full max-w-lg rounded-3xl border border-white/10 overflow-hidden">
+                    <div class="px-8 py-5 border-b border-white/10 flex items-center justify-between">
+                        <div class="font-semibold text-xl flex items-center gap-x-3">
+                            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                            <span>Privacy &amp; Settings</span>
+                        </div>
+                        <button onclick="this.closest('.fixed').remove()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-times text-2xl"></i></button>
+                    </div>
+                    
+                    <div class="p-8 space-y-8 text-sm">
+                        <div>
+                            <div class="uppercase text-xs tracking-widest text-slate-400 mb-3">CONNECTED SOURCES</div>
+                            
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
+                                    <div class="flex items-center gap-x-3">
+                                        <i class="fa-brands fa-google text-red-400 text-xl"></i>
+                                        <div>Gmail • personal@email.com</div>
+                                    </div>
+                                    <div class="text-emerald-400 text-xs font-bold flex items-center gap-x-1"><i class="fa-solid fa-check"></i> READ-ONLY</div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
+                                    <div class="flex items-center gap-x-3">
+                                        <i class="fa-brands fa-microsoft text-blue-400 text-xl"></i>
+                                        <div>Outlook • work@demo.com</div>
+                                    </div>
+                                    <div class="text-emerald-400 text-xs font-bold flex items-center gap-x-1"><i class="fa-solid fa-check"></i> READ-ONLY</div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl">
+                                    <div class="flex items-center gap-x-3">
+                                        <i class="fa-brands fa-paypal text-blue-400 text-xl"></i>
+                                        <div>PayPal •••• 4821</div>
+                                    </div>
+                                    <div class="text-emerald-400 text-xs font-bold flex items-center gap-x-1"><i class="fa-solid fa-check"></i> READ-ONLY</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-4 border-t border-white/10">
+                            <div class="uppercase text-xs tracking-widest text-slate-400 mb-3">DATA CONTROLS</div>
+                            
+                            <div class="space-y-3">
+                                <button onclick="exportData()" class="w-full text-left flex items-center justify-between px-4 py-3 bg-white/5 hover:bg-white/10 rounded-2xl">
+                                    <span>Export all my data (JSON)</span>
+                                    <i class="fa-solid fa-download text-blue-400"></i>
+                                </button>
+                                
+                                <button onclick="deleteAllData()" class="w-full text-left flex items-center justify-between px-4 py-3 bg-red-900/20 hover:bg-red-900/30 text-red-400 rounded-2xl">
+                                    <span>Delete account &amp; all data</span>
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                                
+                                <button onclick="resetToDemoData()" class="w-full text-left flex items-center justify-between px-4 py-3 bg-amber-900/20 hover:bg-amber-900/30 text-amber-400 rounded-2xl">
+                                    <span>Reset to Demo Data</span>
+                                    <i class="fa-solid fa-undo"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="text-xs text-center text-slate-500 pt-4">
+                            SubSentinel uses read-only access where possible. We never sell your data. 
+                            <a href="#" class="underline">Learn more about our privacy policy</a>.
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function exportData() {
+            const data = {
+                subscriptions,
+                trials,
+                detectedItems,
+                reminders,
+                activityLog,
+                exportedAt: new Date().toISOString(),
+                version: "2.0-phase2"
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'subsentinel-data-export.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Data exported successfully', 'success');
+        }
+
+        function deleteAllData() {
+            if (!confirm('Are you sure? This will permanently delete all demo data.')) return;
+            
+            subscriptions = [];
+            trials = [];
+            detectedItems = [];
+            reminders = [];
+            activityLog = [];
+            
+            updateBadges();
+            
+            // Close modal
+            document.querySelector('.fixed.inset-0.bg-black\\/70').remove();
+            
+            const main = document.getElementById('main-content');
+            renderDashboard(main);
+            
+            showToast('All data has been deleted. Refresh to reload demo.', 'info');
+        }
+
+        function setReminderForSub(subId) {
+            hideDetailModal();
+            
+            const sub = subscriptions.find(s => s.id === subId);
+            if (!sub) return;
+            
+            const date = prompt('Enter reminder date (YYYY-MM-DD):', sub.nextBillingDate);
+            if (!date) return;
+            
+            reminders.push({
+                id: 'rem_' + Date.now(),
+                subscriptionId: subId,
+                type: 'renewal',
+                remindAt: date,
+                channel: 'email',
+                status: 'scheduled'
+            });
+            saveState(); // Phase 2 persistence
+            
+            showToast('Reminder scheduled', 'success');
+            
+            if (currentView === 'alerts') {
+                const main = document.getElementById('main-content');
+                renderAlerts(main);
+            }
+        }
+
+        function cancelReminder(id) {
+            const index = reminders.findIndex(r => r.id === id);
+            if (index > -1) {
+                reminders.splice(index, 1);
+                saveState(); // Phase 2 persistence
+                showToast('Reminder canceled', 'info');
+                
+                if (currentView === 'alerts') {
+                    const main = document.getElementById('main-content');
+                    renderAlerts(main);
+                }
+            }
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            
+            const colors = {
+                success: 'bg-emerald-600 border-emerald-500',
+                info: 'bg-blue-600 border-blue-500',
+                error: 'bg-red-600 border-red-500'
+            };
+            
+            const icon = {
+                success: 'fa-check-circle',
+                info: 'fa-info-circle',
+                error: 'fa-exclamation-circle'
+            };
+            
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-x-3 ${colors[type]} text-white px-5 py-3.5 rounded-2xl shadow-xl border text-sm max-w-xs animate-[fadeIn_0.2s_ease]`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon[type]} text-lg"></i>
+                <span class="flex-1">${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.transition = 'all 0.3s ease';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function showNotifications() {
+            const container = document.getElementById('toast-container');
+            
+            const notif = document.createElement('div');
+            notif.className = `fintech-card border border-white/10 p-5 rounded-3xl w-80 shadow-2xl`;
+            notif.innerHTML = `
+                <div class="font-semibold mb-3 px-1">Notifications</div>
+                <div class="space-y-3 text-sm">
+                    <div class="flex gap-x-3 bg-white/5 p-3 rounded-2xl">
+                        <div class="text-amber-400 mt-1"><i class="fa-solid fa-exclamation-triangle"></i></div>
+                        <div class="text-xs">Your Duolingo trial ends in 6 days. Set a reminder?</div>
+                    </div>
+                    <div class="flex gap-x-3 bg-white/5 p-3 rounded-2xl">
+                        <div class="text-blue-400 mt-1"><i class="fa-solid fa-robot"></i></div>
+                        <div class="text-xs">AI detected a possible new subscription: Hulu</div>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(notif);
+            
+            setTimeout(() => {
+                notif.style.transition = 'all .3s ease';
+                notif.style.opacity = '0';
+                setTimeout(() => notif.remove(), 300);
+            }, 4500);
+        }
+
+        function showActivityLog() {
+            const modal = document.createElement('div');
+            modal.className = `fixed inset-0 bg-black/70 backdrop-blur z-[90] flex items-center justify-center p-6`;
+            modal.innerHTML = `
+                <div class="modal bg-[#0f1c3a] w-full max-w-md rounded-3xl border border-white/10 p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="font-semibold">Activity Log</div>
+                        <button onclick="this.closest('.fixed').remove()" class="text-slate-400"><i class="fa-solid fa-times"></i></button>
+                    </div>
+                    
+                    <div class="space-y-4 max-h-[380px] overflow-auto pr-2 text-sm">
+                        ${activityLog.map(item => `
+                            <div class="flex gap-x-3">
+                                <div class="mt-1">${item.type === 'detect' ? '<i class="fa-solid fa-robot text-blue-400"></i>' : item.type === 'approve' ? '<i class="fa-solid fa-check text-emerald-400"></i>' : '<i class="fa-solid fa-bell text-amber-400"></i>'}</div>
+                                <div class="flex-1">
+                                    <div>${item.message}</div>
+                                    <div class="text-xs text-slate-500">${item.time}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Initialize everything
+        let aiChatHistory = [];
+
+        function renderAIAssistant(container) {
+            aiChatHistory = [];
+            container.innerHTML = `
+                <div class="max-w-[800px] flex flex-col h-[calc(100vh-9rem)]">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <div class="flex items-center gap-x-3">
+                                <h1 class="section-header">AI Assistant</h1>
+                                <div class="ai-badge">LIVE</div>
+                            </div>
+                            <p class="text-slate-400 text-sm mt-1">Ask me anything about your subscriptions, spending, or savings</p>
+                        </div>
+                        <button onclick="clearAIChat()" class="text-xs text-slate-400 hover:text-white flex items-center gap-x-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/10 rounded-2xl border border-white/10 transition-colors">
+                            <i class="fa-solid fa-trash-alt"></i> Clear chat
+                        </button>
+                    </div>
+
+                    <div id="ai-chat-messages" class="flex-1 overflow-y-auto space-y-4 pr-2 mb-4 min-h-0">
+                        <div class="flex gap-x-3 items-start">
+                            <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-robot text-white text-xs"></i>
+                            </div>
+                            <div class="fintech-card rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-200 max-w-[85%] border border-white/10">
+                                Hi! I'm your SubSentinel AI assistant. I can help you:
+                                <ul class="mt-2 space-y-1 text-slate-400 text-xs">
+                                    <li>• Analyze your subscription spending</li>
+                                    <li>• Identify subscriptions you might want to cancel</li>
+                                    <li>• Find ways to reduce your monthly costs</li>
+                                    <li>• Answer questions about your free trials</li>
+                                </ul>
+                                <p class="mt-2 text-slate-300">What would you like to know?</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-x-3 items-end">
+                        <div class="flex-1 bg-white/5 border border-white/10 rounded-2xl flex items-end gap-x-3 px-4 py-3 focus-within:border-blue-500/50 transition-colors">
+                            <textarea id="ai-chat-input" 
+                                rows="1"
+                                onkeydown="handleAIChatKey(event)"
+                                oninput="autoResizeTextarea(this)"
+                                class="flex-1 bg-transparent text-sm resize-none focus:outline-none placeholder-slate-500 max-h-32"
+                                placeholder="Ask about your subscriptions…"></textarea>
+                        </div>
+                        <button onclick="sendAIMessage()" id="ai-send-btn"
+                                class="w-11 h-11 flex items-center justify-center bg-blue-600 hover:bg-blue-700 rounded-2xl flex-shrink-0 transition-colors">
+                            <i class="fa-solid fa-paper-plane text-white text-sm"></i>
+                        </button>
+                    </div>
+
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button onclick="sendAIQuickMessage('What is my biggest subscription expense?')" class="text-xs px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-slate-400 hover:text-slate-200 transition-colors">Top expense?</button>
+                        <button onclick="sendAIQuickMessage('Which subscriptions should I consider canceling to save money?')" class="text-xs px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-slate-400 hover:text-slate-200 transition-colors">Save money</button>
+                        <button onclick="sendAIQuickMessage('Summarize my active free trials and their deadlines')" class="text-xs px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-slate-400 hover:text-slate-200 transition-colors">Trial deadlines</button>
+                        <button onclick="sendAIQuickMessage('What is my total monthly subscription cost?')" class="text-xs px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-slate-400 hover:text-slate-200 transition-colors">Monthly total</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function clearAIChat() {
+            aiChatHistory = [];
+            renderAIAssistant(document.getElementById('main-content'));
+        }
+
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+        }
+
+        function handleAIChatKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendAIMessage();
+            }
+        }
+
+        function sendAIQuickMessage(text) {
+            const input = document.getElementById('ai-chat-input');
+            if (input) {
+                input.value = text;
+                sendAIMessage();
+            }
+        }
+
+        function buildSubscriptionContext() {
+            const activeCount = subscriptions.filter(s => s.status === 'active').length;
+            const monthlySpend = subscriptions
+                .filter(s => s.status === 'active')
+                .reduce((sum, s) => {
+                    if (s.billingCycle === 'monthly') return sum + s.amount;
+                    if (s.billingCycle === 'yearly') return sum + (s.amount / 12);
+                    if (s.billingCycle === 'quarterly') return sum + (s.amount / 3);
+                    return sum;
+                }, 0);
+
+            const subList = subscriptions.filter(s => s.status === 'active')
+                .map(s => `- ${s.name} (${s.category}): $${s.amount}/${s.billingCycle}`)
+                .join('\n');
+
+            const trialList = trials.filter(t => t.status === 'active')
+                .map(t => `- ${t.name}: ${t.daysRemaining} days remaining`)
+                .join('\n');
+
+            return `You are a smart subscription management assistant for SubSentinel AI. The user has the following subscription data:
+
+ACTIVE SUBSCRIPTIONS (${activeCount}):
+${subList || 'None'}
+
+TOTAL MONTHLY SPEND: $${monthlySpend.toFixed(2)}
+
+ACTIVE FREE TRIALS:
+${trialList || 'None'}
+
+Be concise, helpful, and specific. Use the data above to answer questions. Format numbers as dollar amounts where relevant.`;
+        }
+
+        async function sendAIMessage() {
+            const input = document.getElementById('ai-chat-input');
+            const messagesEl = document.getElementById('ai-chat-messages');
+            const sendBtn = document.getElementById('ai-send-btn');
+            if (!input || !messagesEl) return;
+
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            input.style.height = 'auto';
+
+            aiChatHistory.push({ role: 'user', content: text });
+
+            messagesEl.insertAdjacentHTML('beforeend', `
+                <div class="flex gap-x-3 items-start justify-end">
+                    <div class="bg-blue-600/20 border border-blue-500/30 rounded-2xl rounded-tr-sm px-4 py-3 text-sm text-slate-200 max-w-[85%]">
+                        ${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+                    </div>
+                    <div class="w-8 h-8 bg-gradient-to-br from-violet-500 to-fuchsia-500 rounded-2xl flex items-center justify-center flex-shrink-0 text-xs font-bold">
+                        ${currentUser.avatar || 'U'}
+                    </div>
+                </div>
+            `);
+
+            const typingId = 'ai-typing-' + Date.now();
+            messagesEl.insertAdjacentHTML('beforeend', `
+                <div id="${typingId}" class="flex gap-x-3 items-start">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-robot text-white text-xs"></i>
+                    </div>
+                    <div class="fintech-card rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-slate-400 border border-white/10">
+                        <i class="fa-solid fa-spinner fa-spin mr-1"></i> Thinking...
+                    </div>
+                </div>
+            `);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+
+            if (sendBtn) sendBtn.disabled = true;
+
+            try {
+                const systemPrompt = buildSubscriptionContext();
+                const response = await fetch('/api/ai-chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ messages: aiChatHistory, systemPrompt })
+                });
+
+                const typingEl = document.getElementById(typingId);
+                let responseText = '';
+                let responseDiv = null;
+
+                if (response.ok && response.headers.get('content-type')?.includes('text/event-stream')) {
+                    if (typingEl) {
+                        typingEl.querySelector('div:last-child').innerHTML = '';
+                        responseDiv = typingEl.querySelector('div:last-child');
+                    }
+
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let buffer = '';
+
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split('\n');
+                        buffer = lines.pop() || '';
+                        for (const line of lines) {
+                            if (!line.startsWith('data: ')) continue;
+                            try {
+                                const evt = JSON.parse(line.slice(6));
+                                if (evt.content) {
+                                    responseText += evt.content;
+                                    if (responseDiv) {
+                                        responseDiv.innerHTML = responseText.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>');
+                                    }
+                                    messagesEl.scrollTop = messagesEl.scrollHeight;
+                                }
+                            } catch(e) {}
+                        }
+                    }
+                } else {
+                    const data = await response.json();
+                    responseText = data.error || 'Sorry, something went wrong.';
+                    if (typingEl) typingEl.querySelector('div:last-child').textContent = responseText;
+                }
+
+                aiChatHistory.push({ role: 'assistant', content: responseText });
+            } catch (err) {
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.querySelector('div:last-child').textContent = 'Sorry, I could not reach the AI. Please try again.';
+            } finally {
+                if (sendBtn) sendBtn.disabled = false;
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+            }
+        }
+
+        function initializeApp() {
+            initTailwind();
+            initializeMockData();
+            updateUserUI();
+            
+            const mainApp = document.getElementById('main-app');
+            
+            // Phase 4: Login Gate
+            if (!isLoggedIn || !localStorage.getItem('subsentinel_state')) {
+                mainApp.classList.add('hidden');
+                setTimeout(() => {
+                    showLoginModal();
+                }, 200);
+            } else {
+                // Phase 2/4 restore toast
+                setTimeout(() => {
+                    showToast('Session restored (Phase 4: Production MVP)', 'info');
+                }, 1000);
+                
+                const main = document.getElementById('main-content');
+                renderDashboard(main);
+                
+                setTimeout(() => {
+                    const onboarding = document.getElementById('onboarding-modal');
+                    if (onboarding) {
+                        onboarding.classList.remove('hidden');
+                        onboarding.classList.add('flex');
+                    }
+                }, 700);
+            }
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '/' && document.activeElement.tagName === 'BODY') {
+                    e.preventDefault();
+                    const search = document.getElementById('subs-search');
+                    if (search) search.focus();
+                    else switchView('subscriptions');
+                }
+                if (e.metaKey && e.key === 'k') {
+                    e.preventDefault();
+                    simulateEmailScan();
+                }
+            });
+            
+            console.log('%c[SubSentinel] Phase 4 Production MVP initialized.', 'color:#64748b');
+        }
+
+        // Boot the app
+        window.onload = initializeApp;
+    </script>
+</body>
+</html>
